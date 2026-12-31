@@ -34,17 +34,17 @@
     </section>
 
     <section>
-      <label for="clearance">Room in each slot <b id="clearanceV"></b></label>
+      <label for="clearance">Room in each slot <button class="info" type="button" data-tip="clearance" aria-label="What does room in each slot change?">?</button> <b id="clearanceV"></b></label>
       <input id="clearance" type="range" min="0" max="10" step="0.5">
-      <label for="gap">Space between laptops <b id="gapV"></b></label>
-      <input id="gap" type="range" min="6" max="40" step="1">
+      <label for="gap">Space between laptops <button class="info" type="button" data-tip="gap" aria-label="What does space between laptops change?">?</button> <b id="gapV"></b></label>
+      <input id="gap" type="range" min="0" max="40" step="1">
     </section>
 
     <details>
       <summary>More sizes</summary>
-      <label for="pegHeight">Peg height <b id="pegHeightV"></b></label>
+      <label for="pegHeight">Peg height <button class="info" type="button" data-tip="pegHeight" aria-label="What does peg height change?">?</button> <b id="pegHeightV"></b></label>
       <input id="pegHeight" type="range" min="50" max="120" step="1">
-      <label for="baseWidth">Base width <b id="baseWidthV"></b></label>
+      <label for="baseWidth">Base width <button class="info" type="button" data-tip="baseWidth" aria-label="What does base width change?">?</button> <b id="baseWidthV"></b></label>
       <input id="baseWidth" type="range" min="120" max="250" step="5">
     </details>
 

@@ -8,6 +8,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import Module from 'manifold-3d';
 import { buildStand, summarize, meshToStl, fileName, DEFAULTS } from './stand.js';
 import { LAPTOPS, DEFAULT_LAPTOPS } from './laptops.js';
+import { initTips } from './tips.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX = 6;
@@ -245,6 +246,7 @@ let timer = 0;
 function schedule() { clearTimeout(timer); timer = setTimeout(rebuild, 60); }
 
 renderSlots();
+initTips();
 resize();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
 

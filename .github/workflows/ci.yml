@@ -1,0 +1,28 @@
+# Runs every test in the repo through Dagger: the same `dagger check` you run
+# locally. A failing check fails this workflow and blocks the merge.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dagger-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: dagger check
+        uses: dagger/dagger-for-github@v8.4.1
+        with:
+          version: "v1.0.1" # keep in step with the Dagger CLI used locally
+          check: "**"       # every check in the workspace

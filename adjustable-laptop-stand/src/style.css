@@ -37,3 +37,9 @@ summary { cursor:pointer; color:var(--muted); }
   #panel { width:auto; height:55%; border-right:0; border-top:1px solid var(--line); }
   #view { height:45%; flex:none; }
 }
+button.info { width:18px; height:18px; padding:0; margin-left:4px; border-radius:50%; border:1px solid var(--line); background:#fafafa; color:var(--muted); font-size:11px; font-weight:700; line-height:16px; cursor:help; vertical-align:1px; }
+button.info:hover, button.info:focus-visible { border-color:var(--accent); color:var(--accent); outline:none; }
+#tip { position:fixed; z-index:10; width:280px; padding:12px 14px; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.14); pointer-events:none; }
+#tip strong { display:block; margin-bottom:6px; }
+#tip svg { display:block; margin:0 0 8px; background:var(--bg); border-radius:8px; }
+#tip p { margin:0; color:var(--ink); }
