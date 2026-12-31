@@ -7,10 +7,17 @@
   "license": "CC-BY-NC-SA-4.0",
   "scripts": {
     "start": "node serve.mjs",
-    "stl": "node cli.mjs"
+    "stl": "node cli.mjs",
+    "test": "node --test --test-concurrency=1 test/"
   },
   "dependencies": {
     "manifold-3d": "4.0.0",
     "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

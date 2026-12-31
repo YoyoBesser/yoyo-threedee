@@ -1,0 +1,91 @@
+// Preview page: loads, builds, sliders, tooltips.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { TIPS } from '../src/tips.js';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+let server, url, browser;
+
+before(async () => {
+  server = spawn(process.execPath, ['serve.mjs', '--port', String(5600 + Math.floor(Math.random() * 300)), '--no-open'], { cwd: root });
+  url = await new Promise((resolve, reject) => {
+    server.stdout.on('data', (d) => { const m = String(d).match(/http:\/\/localhost:\d+\//); if (m) resolve(m[0]); });
+    server.on('exit', (c) => reject(new Error(`server exited ${c}`)));
+  });
+  // WebGL in headless Chromium without a GPU needs the software renderer
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+});
+after(async () => { await browser?.close(); server?.kill(); });
+
+async function open(hash = '') {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(url + hash);
+  await page.waitForSelector('#loading', { state: 'detached', timeout: 30000 });
+  await page.waitForFunction(() => !document.getElementById('download').disabled);
+  return { page, errors };
+}
+const size = (page) => page.locator('#stats div:first-child span:last-child').textContent();
+
+test('page builds the default stand with no errors', async () => {
+  const { page, errors } = await open();
+  assert.match(await size(page), /^180 × 217 × 90 mm$/);
+  assert.match(await page.locator('#stats').textContent(), /Fits the P2S bed\s*Yes/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('settings in the URL are used, and the sliders rebuild the stand', async () => {
+  const { page, errors } = await open('#l=mbp14,mbp14&clearance=4&gap=35&pegHeight=82&baseWidth=180');
+  assert.match(await page.locator('#stats').textContent(), /19\.5 \/ 19\.5 mm/);
+  const before = await size(page);
+  await page.locator('#gap').fill('0');
+  await page.waitForFunction((b) => document.querySelector('#stats div span:last-child').textContent !== b, before);
+  assert.match(page.url(), /gap=0/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('every size slider has a help button, and each shows a tooltip with a picture', async () => {
+  const { page, errors } = await open();
+  const sliders = await page.locator('input[type=range]').evaluateAll((els) => els.map((e) => e.id));
+  assert.deepEqual(sliders.sort(), Object.keys(TIPS).sort());
+  await page.locator('details summary').click(); // the "More sizes" sliders
+  for (const id of sliders) {
+    const btn = page.locator(`button.info[data-tip="${id}"]`);
+    await btn.hover();
+    const tip = page.locator('#tip');
+    await tip.waitFor({ state: 'visible' });
+    assert.equal(await tip.locator('strong').textContent(), TIPS[id].title);
+    assert.equal(await tip.locator('svg').count(), 1);
+    assert.ok((await tip.locator('p').textContent()).length > 40);
+    // inside the window, and not covering the panel
+    const box = await tip.boundingBox();
+    assert.ok(box.x >= 320 && box.x + box.width <= 1280 && box.y >= 0 && box.y + box.height <= 860, JSON.stringify(box));
+    await page.mouse.move(800, 10);
+    await tip.waitFor({ state: 'hidden' });
+  }
+  // keyboard: focus shows it, Escape hides it
+  await page.locator('button.info[data-tip="gap"]').focus();
+  await page.locator('#tip').waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await page.locator('#tip').waitFor({ state: 'hidden' });
+  // clicking the help button must not move its slider
+  const gap = await page.locator('#gap').inputValue();
+  await page.locator('button.info[data-tip="gap"]').click();
+  assert.equal(await page.locator('#gap').inputValue(), gap);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the page keeps the credit to the original model', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /windy \(Chen Ma\)/);
+  assert.match(html, /CC BY-NC-SA 4\.0/);
+});

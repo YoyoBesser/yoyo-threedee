@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Tiny static server for the preview page (no dependencies).
-//   node serve.mjs [--port 5173] [--no-open]
+// Static server for the preview page: node serve.mjs [--port 5173] [--no-open]
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';

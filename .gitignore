@@ -2,3 +2,6 @@ node_modules
 .DS_Store
 *.gcode
 *.3mf.bak
+.venv
+__pycache__
+.coverage

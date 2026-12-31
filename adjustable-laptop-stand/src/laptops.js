@@ -1,9 +1,4 @@
-// Placeholder laptops for the preview and their thickness for slot sizing.
-// Sizes are the makers' published specs, in mm (checked Dec 2026):
-//  - MacBook Pro 14/16 (M4, 2024): Apple support pages 121552 / 121554
-//  - ThinkPad X1 Carbon Gen 13: Lenovo PSREF spec sheet (thickest point;
-//    WUXGA model 17.95 mm, OLED model 16.95 mm)
-// width = long side (lies along the stand), depth = front-to-back (stands up).
+// Maker specs, mm. Sources + field meaning: docs/laptop-stand/laptops.md#sources
 export const LAPTOPS = {
   x1c13: { name: 'ThinkPad X1 Carbon Gen 13', thickness: 17.95, width: 312.8, depth: 214.75, color: 0x2b2b2e },
   mbp14: { name: 'MacBook Pro 14" (M4)', thickness: 15.5, width: 312.6, depth: 221.2, color: 0xc9cbd0 },
