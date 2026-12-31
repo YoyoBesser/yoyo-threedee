@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import Module from 'manifold-3d';
 import { buildStand, summarize, meshToStl, fileName, DEFAULTS } from './stand.js';
-import { LAPTOPS, DEFAULT_LAPTOPS } from './laptops.js';
+import { LAPTOPS, DEFAULT_LAPTOPS, matchingLaptops } from './laptops.js';
 import { initTips } from './tips.js';
 
 const $ = (id) => document.getElementById(id);
@@ -173,6 +173,20 @@ function rebuild() {
 }
 
 // ---------- controls ----------
+// Picker options grouped by maker, filtered by the slot's search box.
+function fillOptions(sel, current, query) {
+  sel.innerHTML = '';
+  const groups = {};
+  for (const [k, v] of matchingLaptops(query, current)) {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = k === 'custom' ? 'Custom thickness…' : `${v.name} (${v.thickness} mm)`;
+    o.selected = k === current;
+    if (!v.group) { sel.appendChild(o); continue; }
+    if (!groups[v.group]) sel.appendChild(groups[v.group] = Object.assign(document.createElement('optgroup'), { label: v.group }));
+    groups[v.group].appendChild(o);
+  }
+}
+
 function renderSlots() {
   $('count').textContent = state.laptops.length;
   $('minus').disabled = state.laptops.length <= 1;
@@ -182,18 +196,20 @@ function renderSlots() {
   state.laptops.forEach((l, i) => {
     const li = document.createElement('li');
     const sel = document.createElement('select');
-    for (const [k, v] of Object.entries(LAPTOPS)) {
-      const o = document.createElement('option');
-      o.value = k; o.textContent = k === 'custom' ? 'Custom thickness…' : `${v.name} (${v.thickness} mm)`;
-      o.selected = k === l.key;
-      sel.appendChild(o);
-    }
+    const search = Object.assign(document.createElement('input'), {
+      type: 'search', className: 'search', placeholder: 'Search laptops…', ariaLabel: `Search laptops for slot ${i + 1}`,
+    });
+    search.oninput = () => fillOptions(sel, l.key, search.value);
+    fillOptions(sel, l.key, '');
     sel.onchange = () => {
       l.key = sel.value;
       if (l.key !== 'custom') l.thickness = LAPTOPS[l.key].thickness;
       renderSlots(); schedule();
     };
-    li.appendChild(sel);
+    const pick = document.createElement('div');
+    pick.className = 'pick';
+    pick.append(search, sel);
+    li.appendChild(pick);
     if (l.key === 'custom') {
       const row = document.createElement('div');
       row.className = 'custom';

@@ -1,4 +1,4 @@
-# Adjustable laptop stand (parametric)
+# Adjustable Laptop Stand Maker
 
 A vertical stand for several laptops side by side. Pick the laptops, how much
 room each slot has and how far apart they stand, preview it in the browser with
@@ -34,7 +34,7 @@ node cli.mjs --help
 
 | Setting | Default | What it does |
 |---|---|---|
-| `laptops` | `x1c13,mbp14,mbp14` | One slot per laptop: `x1c13`, `mbp14`, `mbp16` or `custom:THICKNESS` |
+| `laptops` | `x1c13,mbp14,mbp14` | One slot per laptop: a preset key (`node cli.mjs --help` lists them, see [laptops.md](../docs/adjustable-laptop-stand/laptops.md#presets)) or `custom:THICKNESS` |
 | `clearance` | 4 mm | Extra room in each slot beyond the laptop's thickness |
 | `gap` | 12 mm | Space between laptops: the dead space between the foot of one laptop's back peg and the next laptop's front peg (each laptop has its own pair of identical pegs) |
 | `pegHeight` | 82 mm | Peg height above the base, as the original |
