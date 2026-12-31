@@ -86,6 +86,37 @@ test('every size slider has a help button, and each shows a tooltip with a pictu
   await page.close();
 });
 
+test('page is named Adjustable Laptop Stand Maker', async () => {
+  const { page } = await open();
+  assert.equal(await page.title(), 'Adjustable Laptop Stand Maker');
+  assert.equal(await page.locator('h1').textContent(), 'Adjustable Laptop Stand Maker');
+  assert.match(await page.locator('.origin').textContent(), /windy \(Chen Ma\)/);
+});
+
+test('search box filters the laptop picker, and picking rebuilds the stand', async () => {
+  const { page, errors } = await open();
+  const slot = page.locator('#slots li').first();
+  await slot.locator('input.search').fill('air m5');
+  const options = await slot.locator('select option').allTextContents();
+  assert.deepEqual(options, ['ThinkPad X1 Carbon Gen 13 (17.95 mm)', 'MacBook Air 13" (M5) (11.3 mm)', 'MacBook Air 15" (M5) (11.5 mm)', 'Custom thickness…']);
+  await slot.locator('select').selectOption('mba13m5');
+  await page.waitForFunction(() => location.hash.includes('mba13m5'));
+  await page.waitForFunction(() => !document.getElementById('download').disabled);
+  assert.match(await page.locator('#slots li select').first().inputValue(), /^mba13m5$/);
+  assert.deepEqual(errors, []);
+});
+
+test('faint smiley in the corner shows the printing contact on hover', async () => {
+  const { page } = await open();
+  const egg = page.locator('#egg');
+  assert.ok(Number(await egg.locator('svg').evaluate((e) => getComputedStyle(e).opacity)) < 0.5);
+  assert.equal(await page.locator('#egg .egg-tip').isVisible(), false);
+  await egg.hover();
+  assert.equal(await page.locator('#egg .egg-tip').isVisible(), true);
+  assert.equal(await page.locator('#egg .egg-tip').textContent(), 'for printing services contact https://x.com/sbesser');
+  assert.equal(await page.locator('#egg a').getAttribute('href'), 'https://x.com/sbesser');
+});
+
 test('the page keeps the credit to the original model', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /windy \(Chen Ma\)/);

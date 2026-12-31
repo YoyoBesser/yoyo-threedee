@@ -3,7 +3,7 @@ name: laptop-stand
 description: Open the parametric laptop stand maker (three.js preview where you pick the number of laptops, which models, room per slot and space between them) and make STL files from it. Use when asked to design, preview, resize or print the laptop stand, or to make a stand for a different set of laptops.
 ---
 
-# Laptop stand maker
+# Adjustable Laptop Stand Maker
 
 The project is in `adjustable-laptop-stand/` at the repo root.
 
@@ -24,7 +24,7 @@ cd adjustable-laptop-stand
 node cli.mjs --laptops x1c13,mbp14,mbp14 --clearance 4 --gap 12 --out stl/
 ```
 
-- Laptop presets: `x1c13` (ThinkPad X1 Carbon Gen 13), `mbp14`, `mbp16` (MacBook Pro, M4). Any other laptop: `custom:THICKNESS` in mm.
+- Laptop presets: keys in `LAPTOPS` in `src/laptops.js` (`node cli.mjs --help` lists them): 10 business laptops (Lenovo, Dell, HP, Microsoft) and every M3/M4/M5 MacBook Air and Pro, e.g. `x1c13`, `t14g6`, `mba13m5`, `mbp14m5pro`. Any other laptop: `custom:THICKNESS` in mm.
 - Every number in `DEFAULTS` in `src/stand.js` is an option (`--pegHeight 90`, `--baseWidth 200`).
 - The command prints the file name, slot widths, size and whether it fits the Bambu P2S bed (256 mm). If it doesn't fit, say so and suggest fewer laptops or a smaller gap.
 
