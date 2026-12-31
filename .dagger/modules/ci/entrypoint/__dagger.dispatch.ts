@@ -31,9 +31,6 @@ async function __interfaceID(value: any, ifaceName: string): Promise<string | nu
 function rebuildCi(state: any): Ci {
   const __obj = Object.assign(Object.create(__module0.Ci.prototype), state ?? {})
   if (state) {
-    if (state["git"] !== undefined && state["git"] !== null) {
-      __obj["git"] = __loadCoreObject(state["git"], "Directory")
-    }
     if (state["source"] !== undefined && state["source"] !== null) {
       __obj["source"] = __loadCoreObject(state["source"], "Directory")
     }
@@ -44,9 +41,6 @@ function rebuildCi(state: any): Ci {
 async function serializeCi(__obj: Ci): Promise<any> {
   if (__obj === null || __obj === undefined) return __obj
   const __state: any = { ...__obj }
-  if ((__obj as any)["git"] !== undefined && (__obj as any)["git"] !== null) {
-    __state["git"] = await ((__obj as any)["git"]).id()
-  }
   if ((__obj as any)["source"] !== undefined && (__obj as any)["source"] !== null) {
     __state["source"] = await ((__obj as any)["source"]).id()
   }
@@ -95,12 +89,6 @@ async function invoke(
           return await (__result).id()
         }
 
-        case "gitLfs": {
-          const __parent = rebuildCi(parentJson)
-          const __result = await __parent.gitLfs()
-          return __result
-        }
-
         case "laptopStand": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.laptopStand()
@@ -130,12 +118,6 @@ async function invoke(
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.tools()
           return await (__result).id()
-        }
-
-        case "toolsTests": {
-          const __parent = rebuildCi(parentJson)
-          const __result = await __parent.toolsTests()
-          return __result
         }
         default:
           throw new Error(`unknown function ${fnName} on Ci`)

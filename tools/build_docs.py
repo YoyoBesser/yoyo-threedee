@@ -77,12 +77,17 @@ def fix_links(body: str, page: Path, docs: Path, repo_url: str) -> str:
 def page_html(title: str, project: str, body: str, back: str) -> str:
     label = re.sub(r"^https?://", "", back)
     return PAGE.format(
-        title=html.escape(title), project=html.escape(project), body=body,
-        back=html.escape(back), back_label=html.escape(label),
+        title=html.escape(title),
+        project=html.escape(project),
+        body=body,
+        back=html.escape(back),
+        back_label=html.escape(label),
     )
 
 
-def render(page: Path, docs: Path, repo_url: str, back: str = DEFAULT_BACK) -> tuple[str, str]:
+def render(
+    page: Path, docs: Path, repo_url: str, back: str = DEFAULT_BACK
+) -> tuple[str, str]:
     text = page.read_text()
     title = title_of(text, page.stem)
     body = markdown.markdown(text, extensions=["toc", "fenced_code", "tables"])
@@ -106,7 +111,11 @@ def build(docs: Path, out: Path, repo_url: str, back: str = DEFAULT_BACK) -> lis
             items.append(f'<li><a href="{link}">{html.escape(title)}</a></li>')
         index = out / project.name / "index.html"
         index.parent.mkdir(parents=True, exist_ok=True)
-        body = f"<h1>{html.escape(project.name)}</h1>\n<ul>\n" + "\n".join(items) + "\n</ul>"
+        body = (
+            f"<h1>{html.escape(project.name)}</h1>\n<ul>\n"
+            + "\n".join(items)
+            + "\n</ul>"
+        )
         index.write_text(page_html(f"{project.name} docs", project.name, body, back))
         written.append(index)
     return written
@@ -116,8 +125,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("docs", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--repo-url", required=True, help="e.g. https://github.com/owner/repo")
-    ap.add_argument("--back", default=DEFAULT_BACK, help="back link when the page has no ?ref=")
+    ap.add_argument(
+        "--repo-url", required=True, help="e.g. https://github.com/owner/repo"
+    )
+    ap.add_argument(
+        "--back", default=DEFAULT_BACK, help="back link when the page has no ?ref="
+    )
     args = ap.parse_args(argv)
     written = build(args.docs, args.out, args.repo_url.rstrip("/"), args.back)
     print(f"Wrote {len(written)} pages to {args.out}")

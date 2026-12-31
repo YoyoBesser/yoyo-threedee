@@ -9,5 +9,5 @@ Code: `.dagger/modules/ci/src/index.ts`, `.github/workflows/ci.yml`. Rules: [.da
 - `PLAYWRIGHT_IMAGE`: Node + Chromium for page tests. Tag must equal `playwright` npm version.
 - `UV_IMAGE`: uv + Python + git for `tools/`.
 
-## Git index
-`gitLfs` mounts the repo's `.git` (`ws.directory("/.git")`) at `/src/.git`; no worktree needed. `safe.directory '*'` avoids git's dubious-ownership error on the mounted repo.
+## Shared checks
+`dagger.toml` installs the `conventions` module from [yoyo-repo-conventions](https://github.com/YoyoBesser/yoyo-repo-conventions/blob/main/docs/dagger-module.md): `layout`, `docLinks`, `gitLfs`, `pythonProjects` (`tools/`: uv sync, ruff, pytest 100%) and `actionlint`. This module only holds checks specific to this repo.
