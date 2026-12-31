@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop stand maker</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/",
+    "manifold-3d": "./node_modules/manifold-3d/manifold.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>Laptop stand</h1>
+    <p class="sub">Pick your laptops, preview them in the stand, then download an STL.</p>
+
+    <section>
+      <div class="row head">
+        <label>Laptops</label>
+        <div class="stepper">
+          <button id="minus" aria-label="One laptop fewer">−</button>
+          <span id="count">3</span>
+          <button id="plus" aria-label="One laptop more">+</button>
+        </div>
+      </div>
+      <ol id="slots"></ol>
+    </section>
+
+    <section>
+      <label for="clearance">Room in each slot <b id="clearanceV"></b></label>
+      <input id="clearance" type="range" min="0" max="10" step="0.5">
+      <label for="gap">Space between laptops <b id="gapV"></b></label>
+      <input id="gap" type="range" min="6" max="40" step="1">
+    </section>
+
+    <details>
+      <summary>More sizes</summary>
+      <label for="pegHeight">Peg height <b id="pegHeightV"></b></label>
+      <input id="pegHeight" type="range" min="50" max="120" step="1">
+      <label for="baseWidth">Base width <b id="baseWidthV"></b></label>
+      <input id="baseWidth" type="range" min="120" max="250" step="5">
+    </details>
+
+    <section class="toggles">
+      <label><input id="showLaptops" type="checkbox" checked> Show laptops</label>
+    </section>
+
+    <section id="stats"></section>
+
+    <button id="download" class="primary" disabled>Download STL</button>
+    <p id="dlnote" class="credit"></p>
+    <p class="credit">Remix of <a href="https://www.printables.com/model/986699-adjustable-laptop-stand" target="_blank" rel="noopener">Adjustable laptop stand</a> by windy (Chen Ma), CC BY-NC-SA 4.0.</p>
+  </aside>
+  <main id="view"><div id="loading">Loading geometry engine…</div></main>
+</div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

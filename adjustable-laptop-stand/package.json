@@ -1,0 +1,16 @@
+{
+  "name": "adjustable-laptop-stand",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parametric vertical laptop stand: pick laptops and spacing, preview in the browser, export an STL.",
+  "type": "module",
+  "license": "CC-BY-NC-SA-4.0",
+  "scripts": {
+    "start": "node serve.mjs",
+    "stl": "node cli.mjs"
+  },
+  "dependencies": {
+    "manifold-3d": "4.0.0",
+    "three": "0.187.0"
+  }
+}
