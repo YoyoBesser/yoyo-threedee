@@ -9,14 +9,16 @@ Read the AGENTS.md of the folder you work in:
 | `adjustable-laptop-stand/` | Parametric laptop stand: three.js preview, STL export | [AGENTS.md](adjustable-laptop-stand/AGENTS.md) |
 | `tools/` | Repo checks, Python uv project | [AGENTS.md](tools/AGENTS.md) |
 | `.dagger/` + `.github/` | CI: Dagger checks, GitHub Action | [AGENTS.md](.dagger/AGENTS.md) |
-| `docs/<subdir>/` | Long explanations code comments link to | — |
+| `docs/<project>/` | Long explanations code comments link to. Hosted as HTML | [build-docs.md](docs/tools/build-docs.md) |
 
 ## Rules (all folders)
+- **Public repo.** Everything pushed is world-readable, history too. No secrets, tokens, keys, private info (emails, addresses, names of others, private URLs, account ids). Check the diff before every commit and push.
 - Everything tested, tests in same change. Gate: `dagger check` at repo root, must pass before commit/push. CI runs same. Never skip or weaken a test.
 - Scripts: Python + uv. No bash scripts.
 - `.stl .3mf .png .jpg .jpeg .gif .webp` → Git LFS.
 - mm, Z up, model on Z = 0. Models are code; never edit STL.
-- Code comments: max 1 line. Need more → section in `docs/<subdir>/<file>.md`, comment links it (`// docs/laptop-stand/geometry.md#tracks`). Don't repeat docs in code.
+- `docs/<project>/`: `<project>` = the project's top-level folder name (`docs/ci/` = repo CI). Rendered + hosted at `yonatan.besser.dev/yoyo-threedee/docs/<project>/`; the projects page card links there.
+- Code comments: max 1 line. Need more → section in `docs/<project>/<file>.md`, comment links it (`// docs/adjustable-laptop-stand/geometry.md#tracks`). Don't repeat docs in code.
 - Real sizes from maker specs, source in `docs/`.
 - Remixes: keep author credit + license, originals in `original/`, obey license.
-- New project: own folder + README + AGENTS.md (+ `CLAUDE.md` with `@AGENTS.md`), row here + root README, Dagger check.
+- New project: own folder + README + AGENTS.md (+ `CLAUDE.md` with `@AGENTS.md`), row here + root README, Dagger check. Hosted app → add to `site()` + a card on yonatan.besser.dev Projects tab (`_data/projects.yml` in yoyobesser.github.io).

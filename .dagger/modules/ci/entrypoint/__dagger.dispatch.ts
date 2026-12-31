@@ -83,6 +83,12 @@ async function invoke(
           return await serializeCi(__result)
         }
 
+        case "docsSite": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.docsSite()
+          return await (__result).id()
+        }
+
         case "gitLfs": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.gitLfs()
@@ -100,6 +106,18 @@ async function invoke(
           const __arg_path = args["path"] === undefined || args["path"] === null ? args["path"] : args["path"]
           const __result = await __parent.nodeProject(__arg_path)
           return await (__result).id()
+        }
+
+        case "site": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.site()
+          return await (__result).id()
+        }
+
+        case "siteTest": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.siteTest()
+          return __result
         }
 
         case "tools": {
