@@ -13,10 +13,11 @@ const STAND_FILES = [
   "node_modules/three/examples/jsm/**", "node_modules/three/LICENSE",
   "node_modules/manifold-3d/manifold.js", "node_modules/manifold-3d/manifold.wasm", "node_modules/manifold-3d/LICENSE",
 ]
+const REPO_URL = "https://github.com/YoyoBesser/yoyo-threedee"
 const REDIRECT = `<!DOCTYPE html>
 <meta charset="utf-8"><title>Yoyo's 3D printing projects</title>
-<meta http-equiv="refresh" content="0; url=laptop-stand/">
-<a href="laptop-stand/">Laptop stand maker</a>
+<meta http-equiv="refresh" content="0; url=adjustable-laptop-stand/">
+<a href="adjustable-laptop-stand/">Laptop stand maker</a>
 `
 
 @object()
@@ -75,13 +76,24 @@ export class Ci {
       .withExec(["npm", "ci", "--no-audit", "--no-fund"])
   }
 
-  /** GitHub Pages site: laptop stand at laptop-stand/, root redirects there. docs/ci/pages.md#site */
+  /** docs/<project>/*.md rendered to HTML: docs/tools/build-docs.md */
+  @func()
+  docsSite(): Directory {
+    return this.tools()
+      .withDirectory("/src/docs", this.source.directory("docs"))
+      .withExec(["uv", "run", "build_docs.py", "/src/docs", "/out", "--repo-url", REPO_URL])
+      .directory("/out")
+  }
+
+  /** GitHub Pages site: each project at <project>/, its docs at docs/<project>/. docs/ci/pages.md#site */
   @func()
   site(): Directory {
     const stand = this.nodeProject("adjustable-laptop-stand").directory(".")
     return core
       .directory()
-      .withDirectory("laptop-stand", stand, { include: STAND_FILES })
+      .withDirectory("adjustable-laptop-stand", stand, { include: STAND_FILES })
+      .withFile("adjustable-laptop-stand/preview.png", this.source.file("adjustable-laptop-stand/stl/preview.png"))
+      .withDirectory("docs", this.docsSite())
       .withNewFile("index.html", REDIRECT)
   }
 
@@ -91,7 +103,7 @@ export class Ci {
   async siteTest(): Promise<void> {
     await this.nodeProject("adjustable-laptop-stand")
       .withDirectory("/site", this.site())
-      .withEnvVariable("STAND_ROOT", "/site/laptop-stand")
+      .withEnvVariable("STAND_ROOT", "/site/adjustable-laptop-stand")
       .withExec(["node", "--test", "test/page.test.mjs"])
       .sync()
   }

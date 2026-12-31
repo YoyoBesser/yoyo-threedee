@@ -1,9 +1,9 @@
-// Size slider help tooltips: docs/laptop-stand/preview.md#tooltips
+// Size slider help tooltips: docs/adjustable-laptop-stand/preview.md#tooltips
 
 const STAND = '#e6e1d6', EDGE = '#9d968a', LAPTOP = '#3a3a3e', ACCENT = '#e8692c';
 const FLOOR = 96; // y of the base's top surface in every drawing
 
-// Side-view peg; face/dir: docs/laptop-stand/preview.md#tooltips
+// Side-view peg; face/dir: docs/adjustable-laptop-stand/preview.md#tooltips
 function peg(face, dir, fill = STAND) {
   const pts = [[0, 0], [20, 0], [4, 49], [4, 70], [0, 70]]
     .map(([u, z]) => `${face + dir * u},${FLOOR - z}`).join(' ');
@@ -64,7 +64,7 @@ export const TIPS = {
   },
 };
 
-// Wire "?" buttons to the shared tooltip: docs/laptop-stand/preview.md#tooltips
+// Wire "?" buttons to the shared tooltip: docs/adjustable-laptop-stand/preview.md#tooltips
 export function initTips() {
   const tip = document.createElement('div');
   tip.id = 'tip';

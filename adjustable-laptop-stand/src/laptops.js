@@ -1,4 +1,4 @@
-// Maker specs, mm. Sources + field meaning: docs/laptop-stand/laptops.md#sources
+// Maker specs, mm. Sources + field meaning: docs/adjustable-laptop-stand/laptops.md#sources
 export const LAPTOPS = {
   x1c13: { name: 'ThinkPad X1 Carbon Gen 13', thickness: 17.95, width: 312.8, depth: 214.75, color: 0x2b2b2e },
   mbp14: { name: 'MacBook Pro 14" (M4)', thickness: 15.5, width: 312.6, depth: 221.2, color: 0xc9cbd0 },

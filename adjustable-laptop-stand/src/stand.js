@@ -1,4 +1,4 @@
-// Stand geometry (remix of windy's Printables 986699, CC BY-NC-SA 4.0): docs/laptop-stand/geometry.md
+// Stand geometry (remix of windy's Printables 986699, CC BY-NC-SA 4.0): docs/adjustable-laptop-stand/geometry.md
 import { resolveLaptop, DEFAULT_LAPTOPS } from './laptops.js';
 
 export const DEFAULTS = {
@@ -66,17 +66,17 @@ export function layout(params) {
 // Build the stand as one solid. `wasm` is the initialised manifold-3d module.
 export function buildStand(wasm, params) {
   const { Manifold, CrossSection } = wasm;
-  // Free every intermediate: docs/laptop-stand/geometry.md#wasm-memory
+  // Free every intermediate: docs/adjustable-laptop-stand/geometry.md#wasm-memory
   const tmp = [];
   const t = (o) => { tmp.push(o); return o; };
   const L = layout(params);
   const p = L.params;
   const T = p.baseThickness;
   const H = p.pegHeight;
-  // Pegs reach track floor + 1 mm: docs/laptop-stand/geometry.md#tracks
+  // Pegs reach track floor + 1 mm: docs/adjustable-laptop-stand/geometry.md#tracks
   const sink = Math.min(p.trackDepth, T - 2) + 1;
 
-  // Base: docs/laptop-stand/geometry.md#base
+  // Base: docs/adjustable-laptop-stand/geometry.md#base
   const rr = (w, l, r) =>
     t(t(CrossSection.square([w - 2 * r, l - 2 * r], true)).offset(r, 'Round', 2, 64));
   const r = Math.min(p.cornerRadius, p.baseWidth / 2 - 2, L.length / 2 - 2);
@@ -93,7 +93,7 @@ export function buildStand(wasm, params) {
       .translate([x, (tk.y0 + tk.y1) / 2, T - tDepth]))) : [];
   const trackedBase = tracks.length ? t(base.subtract(t(Manifold.union(tracks)))) : base;
 
-  // Front-view taper: docs/laptop-stand/geometry.md#peg-profile
+  // Front-view taper: docs/adjustable-laptop-stand/geometry.md#peg-profile
   const tr = 3;
   const taper2d = t(t(t(new CrossSection([[
     [-p.pegWidthBottom / 2, -sink - 5], [p.pegWidthBottom / 2, -sink - 5],
@@ -103,7 +103,7 @@ export function buildStand(wasm, params) {
   // extrude along Z, then rotate so the sketch's Y becomes world Z
   const taper = t(t(Manifold.extrude(taper2d, L.length + 20, 0, 0, 1, true)).rotate([90, 0, 0]));
 
-  // Side profile (u, z) -> world: docs/laptop-stand/geometry.md#peg-profile
+  // Side profile (u, z) -> world: docs/adjustable-laptop-stand/geometry.md#peg-profile
   const profileToPeg = (poly) =>
     t(t(Manifold.extrude(t(new CrossSection([poly])), p.pegWidthBottom + 2, 0, 0, 1, true))
       .warp((v) => { const [u, z, w] = v; v[0] = w; v[1] = u; v[2] = z; }));

@@ -1,4 +1,4 @@
-// Browser preview + STL download: docs/laptop-stand/preview.md
+// Browser preview + STL download: docs/adjustable-laptop-stand/preview.md
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -219,7 +219,7 @@ for (const id of ['clearance', 'gap', 'pegHeight', 'baseWidth']) {
   el.oninput = () => { state[id] = Number(el.value); show(); schedule(); };
 }
 $('showLaptops').onchange = (e) => { state.showLaptops = e.target.checked; laptopGroup.visible = state.showLaptops; };
-// claude.ai downloads capability, else link: docs/laptop-stand/preview.md#downloads
+// claude.ai downloads capability, else link: docs/adjustable-laptop-stand/preview.md#downloads
 let claudeDownloads = null;
 const getDownloads = () => (claudeDownloads ??= window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
 $('download').onclick = async () => {
