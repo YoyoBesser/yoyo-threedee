@@ -4,7 +4,7 @@ Yoyo's 3D printing projects, one folder each.
 
 | Project | What it is |
 |---|---|
-| [adjustable-laptop-stand](adjustable-laptop-stand/) | Parametric vertical stand for several laptops, with a browser preview and STL export |
+| [adjustable-laptop-stand](adjustable-laptop-stand/) | Planner for a vertical multi-laptop stand: browser preview, a base sized to your laptops, windy's pegs |
 
 Printed on a Bambu P2S (256 × 256 × 256 mm).
 

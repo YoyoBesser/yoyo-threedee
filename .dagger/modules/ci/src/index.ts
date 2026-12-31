@@ -8,7 +8,7 @@ const UV_IMAGE = "ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie"
 
 // Files the laptop stand page loads (index.html importmap): docs/ci/pages.md#site
 const STAND_FILES = [
-  "index.html", "LICENSE.md", "src/**",
+  "index.html", "LICENSE.md", "src/**", "original/supportx4.stl",
   "node_modules/three/build/three.module.js", "node_modules/three/build/three.core.js",
   "node_modules/three/examples/jsm/**", "node_modules/three/LICENSE",
   "node_modules/manifold-3d/manifold.js", "node_modules/manifold-3d/manifold.wasm", "node_modules/manifold-3d/LICENSE",

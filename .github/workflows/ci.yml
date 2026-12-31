@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          lfs: true # tests read the original STLs
       - name: dagger check
         uses: dagger/dagger-for-github@v8.4.1
         with:
@@ -35,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          lfs: true # preview.png is published
+          lfs: true # preview.png and the peg STL are published
       - name: dagger call ci site
         uses: dagger/dagger-for-github@v8.4.1
         with:

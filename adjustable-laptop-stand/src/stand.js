@@ -1,25 +1,22 @@
-// Stand geometry (remix of windy's Printables 986699, CC BY-NC-SA 4.0): docs/adjustable-laptop-stand/geometry.md
+// Base geometry (remix of windy's Printables 986699, CC BY-NC-SA 4.0): docs/adjustable-laptop-stand/geometry.md
 import { resolveLaptop, DEFAULT_LAPTOPS } from './laptops.js';
+
+// windy's peg, measured from original/supportx4.stl: docs/adjustable-laptop-stand/geometry.md#original-peg
+export const PEG = { file: 'original/supportx4.stl', depth: 28, height: 80, width: 30, screw: 15.5, keyDrop: 2 };
+// windy's slot profile, measured from original/base.stl: docs/adjustable-laptop-stand/geometry.md#slots
+const SLOT = { narrow: 6, narrowDepth: 3.5, channel: 8.4, endWall: 8.8 };
 
 export const DEFAULTS = {
   laptops: DEFAULT_LAPTOPS,
   clearance: 4,       // extra room in each slot beyond the laptop's thickness
-  gap: 12,            // dead space between one laptop's back peg foot and the next one's front peg foot
+  gap: 5,             // dead space between one laptop's back peg foot and the next one's front peg foot
+  slotTravel: 5,      // slot beyond the outermost screws, each end, to fine-tune peg positions
   baseWidth: 180,     // along the laptops' long side (original: 180)
-  baseThickness: 8,
-  margin: 6,          // base beyond the outer pegs, front and back
-  minBaseLength: 120, // never shallower than the original base, for stability
-  cornerRadius: 10,
-  pegHeight: 82,      // above the base (original: 82)
-  pegWidthBottom: 30, // original: 30, tapering to about 16 at the top
-  pegWidthTop: 16,
-  pegInset: 15,       // base edge to the outside of each peg column
-  wall: 4,            // outer peg's flat plate (original: 4)
-  rib: 16,            // outer peg's buttress depth at the base
-  ribHeight: 0.7,     // buttress height, as a share of peg height
-  leadIn: 2,          // chamfer on peg tops so laptops slide in
-  trackDepth: 2,      // recessed track under each row of pegs, into the base
-  trackSide: 2,       // track beyond the pegs' feet, each side and at the ends
+  baseThickness: 8,   // original: 8
+  lipHeight: 3,       // raised strip along each long edge (original: 3)
+  minBaseLength: 120, // original: 120
+  cornerRadius: 10,   // original: 10
+  slotX: 57,          // slot centre to base centre (original: 57)
   bedSize: 256,       // Bambu P2S: 256 x 256 x 256
 };
 
@@ -29,102 +26,71 @@ export function withDefaults(p = {}) {
   return o;
 }
 
-// Slot positions along Y, for the geometry and for placing preview laptops.
+// Slot and peg positions along Y, for the base and for placing preview pegs and laptops.
 export function layout(params) {
   const p = withDefaults(params);
-  const peg = p.wall + p.rib; // one peg's footprint along Y
   const slots = p.laptops.map((l) => l.thickness + p.clearance);
-  const inner = slots.reduce((a, b) => a + b, 0) + 2 * peg * slots.length + p.gap * (slots.length - 1);
-  const length = Math.max(p.minBaseLength, 2 * p.margin + inner);
+  const inner = slots.reduce((a, b) => a + b, 0) + 2 * PEG.depth * slots.length + p.gap * (slots.length - 1);
   let y = -inner / 2;
   const slotList = [];
-  const pegs = []; // face: Y of the laptop-facing side; dir: which way the buttress points
+  const pegs = []; // face: Y of the laptop-facing side; dir: which way the buttress points; screw: Y of its screw
   slots.forEach((w, i) => {
-    const y0 = y + peg, y1 = y0 + w;
+    const y0 = y + PEG.depth, y1 = y0 + w;
     slotList.push({ y0, y1, center: y0 + w / 2, width: w, laptop: p.laptops[i] });
-    pegs.push({ face: y0, dir: -1 }, { face: y1, dir: 1 });
-    y = y1 + peg + p.gap;
+    pegs.push({ face: y0, dir: -1, screw: y0 - PEG.screw }, { face: y1, dir: 1, screw: y1 + PEG.screw });
+    y = y1 + PEG.depth + p.gap;
   });
-  const pegX = p.baseWidth / 2 - p.pegInset - p.pegWidthBottom / 2;
+  // slot ends: docs/adjustable-laptop-stand/geometry.md#slots
+  const end = SLOT.channel / 2 + SLOT.endWall;
+  const reach = pegs.at(-1).screw + p.slotTravel;
+  const length = Math.max(p.minBaseLength, 2 * (reach + end));
   return {
     params: p,
     length,
     width: p.baseWidth,
-    height: p.baseThickness + p.pegHeight,
+    height: p.baseThickness + p.lipHeight,
     slots: slotList,
     pegs,
-    pegX: [-pegX, pegX],
-    // track under each peg row: covers every peg foot plus trackSide around it
-    track: {
-      width: p.pegWidthBottom + 2 * p.trackSide,
-      y0: -inner / 2 - p.trackSide,
-      y1: inner / 2 + p.trackSide,
-    },
+    pegX: [-p.slotX, p.slotX],
+    pegCount: 2 * pegs.length,
+    track: { y0: -(length / 2 - end), y1: length / 2 - end }, // screw travel along each slot
   };
 }
 
-// Build the stand as one solid. `wasm` is the initialised manifold-3d module.
-export function buildStand(wasm, params) {
+// Build the base as one solid. `wasm` is the initialised manifold-3d module.
+export function buildBase(wasm, params) {
   const { Manifold, CrossSection } = wasm;
   // Free every intermediate: docs/adjustable-laptop-stand/geometry.md#wasm-memory
   const tmp = [];
   const t = (o) => { tmp.push(o); return o; };
   const L = layout(params);
   const p = L.params;
-  const T = p.baseThickness;
-  const H = p.pegHeight;
-  // Pegs reach track floor + 1 mm: docs/adjustable-laptop-stand/geometry.md#tracks
-  const sink = Math.min(p.trackDepth, T - 2) + 1;
-
-  // Base: docs/adjustable-laptop-stand/geometry.md#base
+  const T = p.baseThickness, W = p.baseWidth;
   const rr = (w, l, r) =>
-    t(t(CrossSection.square([w - 2 * r, l - 2 * r], true)).offset(r, 'Round', 2, 64));
-  const r = Math.min(p.cornerRadius, p.baseWidth / 2 - 2, L.length / 2 - 2);
-  const step = 1.5, foot = 0.6;
-  const base = t(Manifold.union([
-    t(Manifold.extrude(rr(p.baseWidth - 2 * foot, L.length - 2 * foot, r - foot), foot)),
-    t(t(Manifold.extrude(rr(p.baseWidth, L.length, r), T - step - foot)).translate([0, 0, foot])),
-    t(t(Manifold.extrude(rr(p.baseWidth - 2 * step, L.length - 2 * step, r - step), step)).translate([0, 0, T - step])),
-  ]));
-  // Recessed track under each row of pegs.
-  const tk = L.track, tDepth = sink - 1;
-  const tracks = tDepth > 0 ? L.pegX.map((x) =>
-    t(t(Manifold.extrude(rr(tk.width, tk.y1 - tk.y0, 1.5), tDepth + 1))
-      .translate([x, (tk.y0 + tk.y1) / 2, T - tDepth]))) : [];
-  const trackedBase = tracks.length ? t(base.subtract(t(Manifold.union(tracks)))) : base;
+    t(t(CrossSection.square([Math.max(w - 2 * r, 0.01), Math.max(l - 2 * r, 0.01)], true)).offset(r, 'Round', 2, 64));
+  const r = Math.min(p.cornerRadius, W / 2 - 2, L.length / 2 - 2);
+  const outline = rr(W, L.length, r);
 
-  // Front-view taper: docs/adjustable-laptop-stand/geometry.md#peg-profile
-  const tr = 3;
-  const taper2d = t(t(t(new CrossSection([[
-    [-p.pegWidthBottom / 2, -sink - 5], [p.pegWidthBottom / 2, -sink - 5],
-    [p.pegWidthBottom / 2, 0], [p.pegWidthTop / 2, H], [-p.pegWidthTop / 2, H],
-    [-p.pegWidthBottom / 2, 0],
-  ]])).offset(-tr, 'Round', 2, 32)).offset(tr, 'Round', 2, 32));
-  // extrude along Z, then rotate so the sketch's Y becomes world Z
-  const taper = t(t(Manifold.extrude(taper2d, L.length + 20, 0, 0, 1, true)).rotate([90, 0, 0]));
+  // Plate plus a lip along each long edge: docs/adjustable-laptop-stand/geometry.md#base
+  const plate = t(Manifold.extrude(outline, T));
+  const h = p.lipHeight;
+  const lip2d = (s) => t(new CrossSection([[[0, -1], [17.7, -1], [17.7, 0], [17.0, 0.2], [16.4, 0.5],
+    [15.2, 2.0], [14.9, h - 0.2], [14.6, h], [0, h]].map(([u, z]) => [s * (W / 2 - u), T + z])[s > 0 ? 'reverse' : 'slice']()]));
+  const lips = [-1, 1].map((s) => {
+    const prism = t(Manifold.extrude(lip2d(s), L.length + 2, 0, 0, 1, true));
+    return t(t(prism.rotate([90, 0, 0])).intersect(t(Manifold.extrude(outline, T + h))));
+  });
+  const base = t(Manifold.union([plate, ...lips]));
 
-  // Side profile (u, z) -> world: docs/adjustable-laptop-stand/geometry.md#peg-profile
-  const profileToPeg = (poly) =>
-    t(t(Manifold.extrude(t(new CrossSection([poly])), p.pegWidthBottom + 2, 0, 0, 1, true))
-      .warp((v) => { const [u, z, w] = v; v[0] = w; v[1] = u; v[2] = z; }));
-
-  const lead = Math.min(p.leadIn, p.wall - 0.8);
-  const ribH = p.ribHeight * H;
-  // Every peg: flat plate with a sloped buttress behind it.
-  const outerProfile = [
-    [0, -sink], [p.wall + p.rib, -sink], [p.wall + p.rib, 0], [p.wall, ribH],
-    [p.wall, H], [lead, H], [0, H - lead],
-  ];
-  const backPeg = t(profileToPeg(outerProfile).intersect(taper)); // buttress points +Y
-  const frontPeg = t(backPeg.mirror([0, 1, 0]));                    // buttress points -Y
-
-  const pegs = [];
-  for (const x of L.pegX) {
-    for (const g of L.pegs) pegs.push(t((g.dir < 0 ? frontPeg : backPeg).translate([x, g.face, T])));
-  }
-  const stand = Manifold.union([trackedBase, ...pegs]);
+  // Two slots like windy's: narrow through-slot under a wider channel.
+  const len = L.track.y1 - L.track.y0;
+  const cuts = L.pegX.flatMap((x) => [
+    t(t(Manifold.extrude(rr(SLOT.narrow, len + SLOT.narrow, SLOT.narrow / 2), SLOT.narrowDepth + 2)).translate([x, 0, -1])),
+    t(t(Manifold.extrude(rr(SLOT.channel, len + SLOT.channel, SLOT.channel / 2), T - SLOT.narrowDepth + 1)).translate([x, 0, SLOT.narrowDepth])),
+  ]);
+  const out = base.subtract(t(Manifold.union(cuts)));
   for (const o of tmp) o.delete();
-  return { manifold: stand, layout: L };
+  return { manifold: out, layout: L };
 }
 
 // Facts for the UI and CLI: size, bed fit, solid volume.
@@ -141,7 +107,7 @@ export function summarize(manifold, L) {
 }
 
 // Binary STL from a manifold-3d mesh.
-export function meshToStl(mesh, header = 'yoyo-threedee laptop stand') {
+export function meshToStl(mesh, header = 'yoyo-threedee laptop stand base') {
   const nTri = mesh.triVerts.length / 3;
   const np = mesh.numProp;
   const vp = mesh.vertProperties;
@@ -165,5 +131,7 @@ export function meshToStl(mesh, header = 'yoyo-threedee laptop stand') {
 export function fileName(L) {
   const p = L.params;
   const names = p.laptops.map((l) => l.key === 'custom' ? `custom${l.thickness}` : l.key).join('-');
-  return `laptop-stand_${names}_room${p.clearance}_gap${p.gap}.stl`;
+  return `laptop-stand-base_${names}_room${p.clearance}_gap${p.gap}.stl`;
 }
+
+export const PEG_FILE_NAME = 'laptop-stand-peg.stl';

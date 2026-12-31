@@ -19,8 +19,8 @@
 <div id="app">
   <aside id="panel">
     <h1>Adjustable Laptop Stand Maker</h1>
-    <p class="sub">Pick your laptops, preview them in the stand, then download an STL.</p>
-    <p class="sub origin">Based on <a href="https://www.printables.com/model/986699-adjustable-laptop-stand" target="_blank" rel="noopener">Adjustable laptop stand</a> by <strong>windy (Chen Ma)</strong> on Printables, CC BY-NC-SA 4.0. Remixed here to print as one piece, no screws.</p>
+    <p class="sub">Plan a stand for your laptops: pick them, check the base fits your printer, then download the base and peg STLs.</p>
+    <p class="sub origin">Based on <a href="https://www.printables.com/model/986699-adjustable-laptop-stand" target="_blank" rel="noopener">Adjustable laptop stand</a> by <strong>windy (Chen Ma)</strong> on Printables, CC BY-NC-SA 4.0. Remixed here: the base grows to fit your laptops. The pegs are windy's, unchanged.</p>
 
     <section>
       <div class="row head">
@@ -43,8 +43,6 @@
 
     <details>
       <summary>More sizes</summary>
-      <label for="pegHeight">Peg height <button class="info" type="button" data-tip="pegHeight" aria-label="What does peg height change?">?</button> <b id="pegHeightV"></b></label>
-      <input id="pegHeight" type="range" min="50" max="120" step="1">
       <label for="baseWidth">Base width <button class="info" type="button" data-tip="baseWidth" aria-label="What does base width change?">?</button> <b id="baseWidthV"></b></label>
       <input id="baseWidth" type="range" min="120" max="250" step="5">
     </details>
@@ -55,7 +53,9 @@
 
     <section id="stats"></section>
 
-    <button id="download" class="primary" disabled>Download STL</button>
+    <p id="printnote" class="printnote"></p>
+    <button id="download" class="primary" disabled>Download base STL</button>
+    <button id="downloadPeg" class="secondary" disabled>Download peg STL</button>
     <p id="dlnote" class="credit"></p>
     <p class="credit">Remix of <a href="https://www.printables.com/model/986699-adjustable-laptop-stand" target="_blank" rel="noopener">Adjustable laptop stand</a> by windy (Chen Ma), CC BY-NC-SA 4.0.</p>
   </aside>
