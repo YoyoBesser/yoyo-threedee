@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import Module from 'manifold-3d';
-import { buildStand, summarize, meshToStl, fileName, DEFAULTS } from './stand.js';
+import { buildBase, summarize, meshToStl, fileName, DEFAULTS, PEG, PEG_FILE_NAME } from './stand.js';
 import { LAPTOPS, DEFAULT_LAPTOPS, matchingLaptops } from './laptops.js';
 import { initTips } from './tips.js';
 
@@ -16,7 +17,6 @@ const state = {
   laptops: DEFAULT_LAPTOPS.map((key) => ({ key, thickness: LAPTOPS[key].thickness })),
   clearance: DEFAULTS.clearance,
   gap: DEFAULTS.gap,
-  pegHeight: DEFAULTS.pegHeight,
   baseWidth: DEFAULTS.baseWidth,
   showLaptops: true,
 };
@@ -29,12 +29,12 @@ try {
       return { key: k, thickness: Number(t) || LAPTOPS[k].thickness };
     }).slice(0, MAX);
   }
-  for (const k of ['clearance', 'gap', 'pegHeight', 'baseWidth']) if (q.get(k)) state[k] = Number(q.get(k));
+  for (const k of ['clearance', 'gap', 'baseWidth']) if (q.get(k)) state[k] = Number(q.get(k));
 } catch {}
 const saveHash = () => {
   const q = new URLSearchParams({
     l: state.laptops.map((l) => l.key === 'custom' ? `custom:${l.thickness}` : l.key).join(','),
-    clearance: state.clearance, gap: state.gap, pegHeight: state.pegHeight, baseWidth: state.baseWidth,
+    clearance: state.clearance, gap: state.gap, baseWidth: state.baseWidth,
   });
   try { history.replaceState(null, '', '#' + q); } catch {}
 };
@@ -82,9 +82,35 @@ bed.position.z = 0.2;
 scene.add(bed);
 
 const standMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.65, metalness: 0 });
+const pegMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc0, roughness: 0.6, metalness: 0 });
 let standMesh = null;
+const pegGroup = new THREE.Group();
+scene.add(pegGroup);
 const laptopGroup = new THREE.Group();
 scene.add(laptopGroup);
+
+// windy's peg, loaded once: docs/adjustable-laptop-stand/preview.md#pegs
+let pegBytes = null, pegGeo = null;
+const pegReady = fetch(PEG.file).then((r) => { if (!r.ok) throw new Error(`peg STL: HTTP ${r.status}`); return r.arrayBuffer(); })
+  .then((buf) => {
+    pegBytes = new Uint8Array(buf);
+    pegGeo = new STLLoader().parse(buf);
+    pegGeo.computeBoundingBox();
+    const b = pegGeo.boundingBox;
+    pegGeo.translate(-(b.min.x + b.max.x) / 2, -b.min.y - PEG.keyDrop, -b.min.z); // foot on y = 0, key below
+  });
+// Print pose (x, y up the peg, z back from the face) to stand pose: docs/adjustable-laptop-stand/preview.md#pegs
+function placePeg(x, g, baseTop) {
+  const m = new THREE.Mesh(pegGeo, pegMat);
+  m.castShadow = m.receiveShadow = true;
+  m.matrixAutoUpdate = false;
+  m.matrix.set(
+    -g.dir, 0, 0, x,
+    0, 0, g.dir, g.face,
+    0, 1, 0, baseTop,
+    0, 0, 0, 1);
+  return m;
+}
 
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
@@ -131,10 +157,10 @@ function rebuild() {
   if (!wasm) return;
   const params = {
     laptops: state.laptops.map((l) => l.key === 'custom' ? { key: 'custom', thickness: l.thickness } : l.key),
-    clearance: state.clearance, gap: state.gap, pegHeight: state.pegHeight, baseWidth: state.baseWidth,
+    clearance: state.clearance, gap: state.gap, baseWidth: state.baseWidth,
   };
   if (current) current.manifold.delete();
-  current = buildStand(wasm, params);
+  current = buildBase(wasm, params);
   const mesh = current.manifold.getMesh();
   const np = mesh.numProp;
   const pos = new Float32Array((mesh.vertProperties.length / np) * 3);
@@ -151,24 +177,32 @@ function rebuild() {
   standMesh.castShadow = standMesh.receiveShadow = true;
   scene.add(standMesh);
 
+  // pegs, where they sit for these laptops
+  pegGroup.clear();
+  const P = current.layout;
+  for (const x of P.pegX) for (const g of P.pegs) pegGroup.add(placePeg(x, g, P.params.baseThickness));
+
   // laptops
   laptopGroup.children.slice().forEach((c) => {
     c.traverse((o) => { if (o.isCSS2DObject) o.element.remove(); if (o.geometry) o.geometry.dispose(); });
     laptopGroup.remove(c);
   });
   const L = current.layout;
-  L.slots.forEach((slot) => laptopGroup.add(makeLaptop(slot.laptop, slot, L.params.baseThickness)));
+  L.slots.forEach((slot) => laptopGroup.add(makeLaptop(slot.laptop, slot, L.height)));
   laptopGroup.visible = state.showLaptops;
 
   // stats
   const s = summarize(current.manifold, L);
   const f = (x) => x.toFixed(0);
   $('stats').innerHTML = `
-    <div><span>Size</span><span>${f(s.size[0])} × ${f(s.size[1])} × ${f(s.size[2])} mm</span></div>
-    <div><span>Fits the P2S bed</span><span class="${s.fitsBed ? 'ok' : 'bad'}">${s.fitsBed ? 'Yes' : 'No, too big'}</span></div>
+    <div><span>Base size</span><span>${f(s.size[0])} × ${f(s.size[1])} × ${f(s.size[2])} mm</span></div>
+    <div><span>Fits the P2S bed</span><span class="${s.fitsBed ? 'ok' : 'bad'}">${s.fitsBed ? 'Yes' : 'No, too long'}</span></div>
     <div><span>Slots</span><span>${L.slots.map((sl) => sl.width.toFixed(1)).join(' / ')} mm</span></div>
-    <div><span>Solid volume</span><span>${s.volumeCm3.toFixed(0)} cm³</span></div>`;
+    <div><span>Base volume</span><span>${s.volumeCm3.toFixed(0)} cm³</span></div>`;
+  $('printnote').textContent = `Print 1 base and ${L.pegCount} pegs for this configuration. `
+    + `Each peg needs an M5×10 screw and an M5 nut. Pegs you already printed fit.`;
   $('download').disabled = s.status !== 'NoError';
+  $('downloadPeg').disabled = false;
   saveHash();
 }
 
@@ -227,7 +261,7 @@ $('plus').onclick = () => {
   const last = state.laptops[state.laptops.length - 1] || { key: 'mbp14', thickness: 15.5 };
   state.laptops.push({ ...last }); renderSlots(); schedule();
 };
-for (const id of ['clearance', 'gap', 'pegHeight', 'baseWidth']) {
+for (const id of ['clearance', 'gap', 'baseWidth']) {
   const el = $(id);
   el.value = state[id];
   const show = () => { $(id + 'V').textContent = `${state[id]} mm`; };
@@ -238,10 +272,7 @@ $('showLaptops').onchange = (e) => { state.showLaptops = e.target.checked; lapto
 // claude.ai downloads capability, else link: docs/adjustable-laptop-stand/preview.md#downloads
 let claudeDownloads = null;
 const getDownloads = () => (claudeDownloads ??= window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
-$('download').onclick = async () => {
-  if (!current) return;
-  const bytes = meshToStl(current.manifold.getMesh());
-  const name = fileName(current.layout);
+async function save(bytes, name) {
   const dl = await getDownloads();
   if (dl) {
     try { await dl.save({ filename: name, data: bytes }); }
@@ -253,7 +284,9 @@ $('download').onclick = async () => {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
+}
+$('download').onclick = () => { if (current) save(meshToStl(current.manifold.getMesh()), fileName(current.layout)); };
+$('downloadPeg').onclick = () => { if (pegBytes) save(pegBytes, PEG_FILE_NAME); };
 
 let timer = 0;
 function schedule() { clearTimeout(timer); timer = setTimeout(rebuild, 60); }
@@ -263,7 +296,7 @@ initTips();
 resize();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
 
-Module().then((m) => {
+Promise.all([Module(), pegReady]).then(([m]) => {
   m.setup();
   wasm = m;
   $('loading').remove();

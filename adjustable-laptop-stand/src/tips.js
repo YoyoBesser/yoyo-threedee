@@ -42,14 +42,6 @@ export const TIPS = {
       + peg(132, -1) + peg(156, 1) + laptop(137, 151)
       + measure('mk-gap', 73, 90, 111, 90, 'this space', 92, 120)),
   },
-  pegHeight: {
-    title: 'Peg height',
-    text: 'How tall the pegs that hold each laptop up are. '
-      + 'Taller pegs hold the laptop steadier, but use more plastic and take longer to print.',
-    picture: svg('mk-peg', 200, 112,
-      base(30, 170) + peg(76, -1, '#f6c9b0') + peg(100, 1, '#f6c9b0') + laptop(81, 95)
-      + measure('mk-peg', 140, FLOOR - 1, 140, FLOOR - 69, 'height', 160, 62)),
-  },
   baseWidth: {
     title: 'Base width',
     text: 'How wide the bottom of the stand is, along the laptop\'s long edge (seen from the front here). '

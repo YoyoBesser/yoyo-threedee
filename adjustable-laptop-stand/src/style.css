@@ -27,6 +27,10 @@ input[type=range] { width:100%; accent-color:var(--accent); }
 #stats .ok { color:var(--ok); font-weight:600; } #stats .bad { color:var(--bad); font-weight:600; }
 button.primary { width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-weight:600; font-size:15px; cursor:pointer; }
 button.primary:disabled { opacity:.5; cursor:default; }
+button.secondary { width:100%; margin-top:8px; padding:11px; border:1px solid var(--accent); border-radius:10px; background:#fff; color:var(--accent); font-weight:600; font-size:15px; cursor:pointer; }
+button.secondary:disabled { opacity:.5; cursor:default; }
+.printnote { margin:0 0 10px; padding:10px 12px; border-radius:10px; background:#fdf1ea; color:var(--ink); font-size:13px; line-height:1.4; }
+.printnote:empty { display:none; }
 details { border-top:1px solid var(--line); padding:12px 0; }
 summary { cursor:pointer; color:var(--muted); }
 .pick { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }

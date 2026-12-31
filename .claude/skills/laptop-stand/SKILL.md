@@ -12,21 +12,23 @@ The project is in `adjustable-laptop-stand/` at the repo root.
 1. `cd adjustable-laptop-stand`
 2. If `node_modules/` is missing, run `npm install` (installs `three` and `manifold-3d`, the only two dependencies in its package.json).
 3. Run `npm start` in the background. It serves the page at http://localhost:5173 (or the next free port, printed on start) and opens it in the default browser. Pass `-- --no-open` to skip opening.
-4. Tell the user the page is open, and that they can pick laptops, the room in each slot and the space between laptops, then press **Download STL**.
+4. Tell the user the page is open, and that they can pick laptops, the room in each slot and the space between laptops, then press **Download base STL** and **Download peg STL**. The page says how many pegs to print (4 per laptop). Pegs already printed for windy's original fit.
 
 The page keeps its settings in the URL hash, so a setup can be bookmarked or shared, e.g.
-`http://localhost:5173/#l=x1c13,mbp14,mbp14&clearance=4&gap=12`.
+`http://localhost:5173/#l=x1c13,mbp14,mbp14&clearance=4&gap=5`.
 
 ## Make an STL without the page
 
 ```sh
 cd adjustable-laptop-stand
-node cli.mjs --laptops x1c13,mbp14,mbp14 --clearance 4 --gap 12 --out stl/
+node cli.mjs --laptops x1c13,mbp14,mbp14 --clearance 4 --gap 5 --out stl/
 ```
 
+It writes the base STL and a copy of windy's peg (`laptop-stand-peg.stl`) next to it.
+
 - Laptop presets: keys in `LAPTOPS` in `src/laptops.js` (`node cli.mjs --help` lists them): 10 business laptops (Lenovo, Dell, HP, Microsoft) and every M3/M4/M5 MacBook Air and Pro, e.g. `x1c13`, `t14g6`, `mba13m5`, `mbp14m5pro`. Any other laptop: `custom:THICKNESS` in mm.
-- Every number in `DEFAULTS` in `src/stand.js` is an option (`--pegHeight 90`, `--baseWidth 200`).
-- The command prints the file name, slot widths, size and whether it fits the Bambu P2S bed (256 mm). If it doesn't fit, say so and suggest fewer laptops or a smaller gap.
+- Every number in `DEFAULTS` in `src/stand.js` is an option (`--slotTravel 10`, `--baseWidth 200`).
+- The command prints both file names, what to print (`print`: 1 base, N pegs, N screws and nuts), slot widths, base size and whether it fits the Bambu P2S bed (256 mm). If it doesn't fit, say so and suggest fewer laptops or a smaller gap.
 
 ## Add a laptop preset
 

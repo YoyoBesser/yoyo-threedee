@@ -1,4 +1,4 @@
-// Preview page: loads, builds, sliders, tooltips.
+// Preview page: loads, builds, sliders, tooltips, downloads.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -37,19 +37,22 @@ const size = (page) => page.locator('#stats div:first-child span:last-child').te
 
 test('page builds the default stand with no errors', async () => {
   const { page, errors } = await open();
-  assert.match(await size(page), /^180 × 217 × 90 mm$/);
+  assert.match(await size(page), /^180 × 250 × 11 mm$/);
   assert.match(await page.locator('#stats').textContent(), /Fits the P2S bed\s*Yes/);
+  assert.equal(await page.locator('#printnote').textContent(),
+    'Print 1 base and 12 pegs for this configuration. Each peg needs an M5×10 screw and an M5 nut. Pegs you already printed fit.');
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('settings in the URL are used, and the sliders rebuild the stand', async () => {
-  const { page, errors } = await open('#l=mbp14,mbp14&clearance=4&gap=35&pegHeight=82&baseWidth=180');
+  const { page, errors } = await open('#l=mbp14,mbp14&clearance=4&gap=35&baseWidth=180');
   assert.match(await page.locator('#stats').textContent(), /19\.5 \/ 19\.5 mm/);
   const before = await size(page);
   await page.locator('#gap').fill('0');
   await page.waitForFunction((b) => document.querySelector('#stats div span:last-child').textContent !== b, before);
   assert.match(page.url(), /gap=0/);
+  assert.match(await page.locator('#printnote').textContent(), /^Print 1 base and 8 pegs /);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -91,6 +94,7 @@ test('page is named Adjustable Laptop Stand Maker', async () => {
   assert.equal(await page.title(), 'Adjustable Laptop Stand Maker');
   assert.equal(await page.locator('h1').textContent(), 'Adjustable Laptop Stand Maker');
   assert.match(await page.locator('.origin').textContent(), /windy \(Chen Ma\)/);
+  await page.close();
 });
 
 test('search box filters the laptop picker, and picking rebuilds the stand', async () => {
@@ -104,6 +108,7 @@ test('search box filters the laptop picker, and picking rebuilds the stand', asy
   await page.waitForFunction(() => !document.getElementById('download').disabled);
   assert.match(await page.locator('#slots li select').first().inputValue(), /^mba13m5$/);
   assert.deepEqual(errors, []);
+  await page.close();
 });
 
 test('faint smiley in the corner shows the printing contact on hover', async () => {
@@ -115,10 +120,24 @@ test('faint smiley in the corner shows the printing contact on hover', async () 
   assert.equal(await page.locator('#egg .egg-tip').isVisible(), true);
   assert.equal(await page.locator('#egg .egg-tip').textContent(), 'for printing services contact https://x.com/sbesser');
   assert.equal(await page.locator('#egg a').getAttribute('href'), 'https://x.com/sbesser');
+  await page.close();
 });
 
 test('the page keeps the credit to the original model', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /windy \(Chen Ma\)/);
   assert.match(html, /CC BY-NC-SA 4\.0/);
+});
+
+test('both download buttons save their STL', async () => {
+  const { page, errors } = await open('#l=mbp14&clearance=4&gap=5');
+  const [base] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
+  assert.equal(base.suggestedFilename(), 'laptop-stand-base_mbp14_room4_gap5.stl');
+  const bytes = readFileSync(await base.path());
+  assert.equal(bytes.length, 84 + 50 * bytes.readUInt32LE(80));
+  const [peg] = await Promise.all([page.waitForEvent('download'), page.locator('#downloadPeg').click()]);
+  assert.equal(peg.suggestedFilename(), 'laptop-stand-peg.stl');
+  assert.deepEqual(readFileSync(await peg.path()), readFileSync(new URL('../original/supportx4.stl', import.meta.url)));
+  assert.deepEqual(errors, []);
+  await page.close();
 });
