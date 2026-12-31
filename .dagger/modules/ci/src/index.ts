@@ -85,6 +85,17 @@ export class Ci {
       .directory("/out")
   }
 
+  /** Docs back link (?ref=) in Chromium, on the rendered docs. docs/tools/build-docs.md#back-link */
+  @func()
+  @check()
+  async docsBackLink(): Promise<void> {
+    await this.nodeProject("tools")
+      .withDirectory("/site", this.docsSite())
+      .withEnvVariable("DOCS_SITE", "/site")
+      .withExec(["node", "--test", "tests/back_link.test.mjs"])
+      .sync()
+  }
+
   /** GitHub Pages site: each project at <project>/, its docs at docs/<project>/. docs/ci/pages.md#site */
   @func()
   site(): Directory {

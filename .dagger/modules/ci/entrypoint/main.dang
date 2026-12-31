@@ -35,6 +35,12 @@ type Entrypoint implements ModuleEntrypoint {
       typeDef
         .withObject("Ci", sourceMap: sourceMap("src/index.ts", 24, 14))
         .withFunction(
+          function("docsBackLink", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
+            .withDescription("Docs back link (?ref=) in Chromium, on the rendered docs. docs/tools/build-docs.md#back-link")
+            .withSourceMap(sourceMap("src/index.ts", 91, 9))
+            .withCheck,
+        )
+        .withFunction(
           function("docsSite", typeDef.withObject("Directory"))
             .withDescription("docs/<project>/*.md rendered to HTML: docs/tools/build-docs.md")
             .withSourceMap(sourceMap("src/index.ts", 81, 3)),
@@ -48,7 +54,7 @@ type Entrypoint implements ModuleEntrypoint {
         .withFunction(
           function("laptopStand", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("adjustable-laptop-stand: geometry, CLI and preview-page tests (npm test).")
-            .withSourceMap(sourceMap("src/index.ts", 114, 9))
+            .withSourceMap(sourceMap("src/index.ts", 125, 9))
             .withCheck,
         )
         .withFunction(
@@ -60,12 +66,12 @@ type Entrypoint implements ModuleEntrypoint {
         .withFunction(
           function("site", typeDef.withObject("Directory"))
             .withDescription("GitHub Pages site: each project at <project>/, its docs at docs/<project>/. docs/ci/pages.md#site")
-            .withSourceMap(sourceMap("src/index.ts", 90, 3)),
+            .withSourceMap(sourceMap("src/index.ts", 101, 3)),
         )
         .withFunction(
           function("siteTest", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Built site: preview-page tests run against it, not the source folder.")
-            .withSourceMap(sourceMap("src/index.ts", 103, 9))
+            .withSourceMap(sourceMap("src/index.ts", 114, 9))
             .withCheck,
         )
         .withFunction(

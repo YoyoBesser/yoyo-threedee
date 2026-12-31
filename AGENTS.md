@@ -17,7 +17,7 @@ Read the AGENTS.md of the folder you work in:
 - Scripts: Python + uv. No bash scripts.
 - `.stl .3mf .png .jpg .jpeg .gif .webp` → Git LFS.
 - mm, Z up, model on Z = 0. Models are code; never edit STL.
-- `docs/<project>/`: `<project>` = the project's top-level folder name (`docs/ci/` = repo CI). Rendered + hosted at `yonatan.besser.dev/yoyo-threedee/docs/<project>/`; the projects page card links there.
+- `docs/<project>/`: `<project>` = the project's top-level folder name (`docs/ci/` = repo CI). Rendered + hosted at `yonatan.besser.dev/yoyo-threedee/docs/<project>/`; the projects page card links there with `?ref=`. Every docs page shows `← Back to <ref>`.
 - Code comments: max 1 line. Need more → section in `docs/<project>/<file>.md`, comment links it (`// docs/adjustable-laptop-stand/geometry.md#tracks`). Don't repeat docs in code.
 - Real sizes from maker specs, source in `docs/`.
 - Remixes: keep author credit + license, originals in `original/`, obey license.
