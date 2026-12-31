@@ -9,6 +9,7 @@ Detail: `docs/ci/dagger.md`.
   - `toolsTests`: pytest + coverage in uv image.
   - `gitLfs`: `tools/check_lfs.py` on repo `.git`.
   - `siteTest`: page tests on the built Pages site.
+  - `docsBackLink`: docs back-link script in Chromium.
 - Pages: `site()` builds it, `ci.yml` jobs `site` + `deploy` publish on push to main. Detail: `docs/ci/pages.md`.
 - Edit module → `dagger generate -y`, commit generated files + `dagger.lock`. Stale → check fails.
 - Images: Playwright tag = `playwright` npm version. `UV_IMAGE` for Python.

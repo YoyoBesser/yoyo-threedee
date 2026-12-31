@@ -1,0 +1,8 @@
+{
+  "name": "repo-tools-browser-tests",
+  "private": true,
+  "description": "Browser tests for tools/ output (docs back link)",
+  "scripts": { "test": "node --test tests/" },
+  "devDependencies": { "playwright": "1.66.1" },
+  "engines": { "node": ">=22" }
+}

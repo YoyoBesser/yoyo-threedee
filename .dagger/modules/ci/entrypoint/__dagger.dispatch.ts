@@ -83,6 +83,12 @@ async function invoke(
           return await serializeCi(__result)
         }
 
+        case "docsBackLink": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.docsBackLink()
+          return __result
+        }
+
         case "docsSite": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.docsSite()
