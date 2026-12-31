@@ -33,50 +33,55 @@ type Entrypoint implements ModuleEntrypoint {
   pub types: [TypeDef!]! {
     [
       typeDef
-        .withObject("Ci", sourceMap: sourceMap("src/index.ts", 23, 14))
+        .withObject("Ci", sourceMap: sourceMap("src/index.ts", 24, 14))
+        .withFunction(
+          function("docsSite", typeDef.withObject("Directory"))
+            .withDescription("docs/<project>/*.md rendered to HTML: docs/tools/build-docs.md")
+            .withSourceMap(sourceMap("src/index.ts", 81, 3)),
+        )
         .withFunction(
           function("gitLfs", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Every committed 3D model and image is stored in Git LFS.")
-            .withSourceMap(sourceMap("src/index.ts", 58, 9))
+            .withSourceMap(sourceMap("src/index.ts", 59, 9))
             .withCheck,
         )
         .withFunction(
           function("laptopStand", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("adjustable-laptop-stand: geometry, CLI and preview-page tests (npm test).")
-            .withSourceMap(sourceMap("src/index.ts", 102, 9))
+            .withSourceMap(sourceMap("src/index.ts", 114, 9))
             .withCheck,
         )
         .withFunction(
           function("nodeProject", typeDef.withObject("Container"))
             .withDescription("A Node project's folder with its locked packages installed.")
-            .withSourceMap(sourceMap("src/index.ts", 68, 3))
-            .withArg("path", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 68, 15)),
+            .withSourceMap(sourceMap("src/index.ts", 69, 3))
+            .withArg("path", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 69, 15)),
         )
         .withFunction(
           function("site", typeDef.withObject("Directory"))
-            .withDescription("GitHub Pages site: laptop stand at laptop-stand/, root redirects there. docs/ci/pages.md#site")
-            .withSourceMap(sourceMap("src/index.ts", 80, 3)),
+            .withDescription("GitHub Pages site: each project at <project>/, its docs at docs/<project>/. docs/ci/pages.md#site")
+            .withSourceMap(sourceMap("src/index.ts", 90, 3)),
         )
         .withFunction(
           function("siteTest", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Built site: preview-page tests run against it, not the source folder.")
-            .withSourceMap(sourceMap("src/index.ts", 91, 9))
+            .withSourceMap(sourceMap("src/index.ts", 103, 9))
             .withCheck,
         )
         .withFunction(
           function("tools", typeDef.withObject("Container"))
             .withDescription("tools/ with its locked Python packages installed.")
-            .withSourceMap(sourceMap("src/index.ts", 37, 3)),
+            .withSourceMap(sourceMap("src/index.ts", 38, 3)),
         )
         .withFunction(
           function("toolsTests", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("tools/: pytest, with 100% line and branch coverage required.")
-            .withSourceMap(sourceMap("src/index.ts", 51, 9))
+            .withSourceMap(sourceMap("src/index.ts", 52, 9))
             .withCheck,
         )
         .withConstructor(
           function("", typeDef.withObject("Ci"))
-            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 28, 15)),
+            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 29, 15)),
         ),
     ]
   }

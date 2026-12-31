@@ -3,7 +3,7 @@ name = "repo-tools"
 version = "0.1.0"
 description = "Repo checks for yoyo-threedee, run by Dagger in CI and locally"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["markdown>=3.7"]
 
 [dependency-groups]
 dev = ["pytest>=9", "pytest-cov>=7"]

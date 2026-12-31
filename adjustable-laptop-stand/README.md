@@ -13,7 +13,7 @@ base at the spacing you choose, so it prints as one piece with no screws.
 
 ## Use it
 
-Online: https://yonatan.besser.dev/yoyo-threedee/laptop-stand/
+Online: https://yonatan.besser.dev/yoyo-threedee/adjustable-laptop-stand/ ([docs](https://yonatan.besser.dev/yoyo-threedee/docs/adjustable-laptop-stand/))
 
 Or locally:
 
