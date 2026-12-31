@@ -1,0 +1,24 @@
+# Weekly, one grouped PR per ecosystem: yoyo-repo-conventions skills/repo-tooling/SKILL.md
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      all:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/adjustable-laptop-stand", "/tools"]
+    schedule:
+      interval: weekly
+    groups:
+      all:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /tools
+    schedule:
+      interval: weekly
+    groups:
+      all:
+        patterns: ["*"]

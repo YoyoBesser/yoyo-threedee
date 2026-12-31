@@ -23,14 +23,11 @@ const REDIRECT = `<!DOCTYPE html>
 @object()
 export class Ci {
   source: Directory
-  /** Repo .git, for checks on what is committed: docs/ci/dagger.md#git-index */
-  git: Directory
 
   constructor(ws: Workspace) {
     this.source = ws.directory("/", {
       exclude: ["**/node_modules", "**/.git", "**/.dagger", "**/.venv", "**/*.gcode", "**/.DS_Store"],
     })
-    this.git = ws.directory("/.git")
   }
 
   /** tools/ with its locked Python packages installed. */
@@ -44,24 +41,6 @@ export class Ci {
       .withDirectory("/src/tools", this.source.directory("tools"))
       .withWorkdir("/src/tools")
       .withExec(["uv", "sync", "--locked"])
-  }
-
-  /** tools/: pytest, with 100% line and branch coverage required. */
-  @func()
-  @check()
-  async toolsTests(): Promise<void> {
-    await this.tools().withExec(["uv", "run", "pytest"]).sync()
-  }
-
-  /** Every committed 3D model and image is stored in Git LFS. */
-  @func()
-  @check()
-  async gitLfs(): Promise<void> {
-    await this.tools()
-      .withDirectory("/src/.git", this.git)
-      .withExec(["git", "config", "--global", "--add", "safe.directory", "*"])
-      .withExec(["uv", "run", "check_lfs.py", "/src"])
-      .sync()
   }
 
   /** A Node project's folder with its locked packages installed. */

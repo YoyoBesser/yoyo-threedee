@@ -6,5 +6,5 @@ One folder per project, named like the project's top-level folder. Each is rende
 |---|---|
 | [adjustable-laptop-stand/](adjustable-laptop-stand/) | Stand geometry, laptop spec sources, the preview page |
 | [ci/](ci/) | Dagger checks and the Pages deploy |
-| [tools/](tools/) | Repo scripts: docs build, LFS check |
+| [tools/](tools/) | Repo scripts: docs build |
 | [changelog/](changelog/README.md) | One entry per change |

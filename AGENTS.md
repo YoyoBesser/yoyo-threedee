@@ -3,7 +3,7 @@
 3D print projects. One folder each. Printer: Bambu P2S, bed 256 × 256 × 256 mm. Every model must fit.
 
 Follows [yoyo-repo-conventions](https://github.com/YoyoBesser/yoyo-repo-conventions)
-(skills `repo-layout`, `repo-tooling`, `repo-ci`, `repo-docs`). Rules below are
+(skills `repo-layout`, `repo-tooling`, `repo-ci`, `repo-docs`, `repo-prs`). Rules below are
 specific to this repo and win on conflict.
 
 Read the AGENTS.md of the folder you work in:
