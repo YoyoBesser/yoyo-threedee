@@ -12,6 +12,7 @@ Read the AGENTS.md of the folder you work in:
 | `docs/<subdir>/` | Long explanations code comments link to | — |
 
 ## Rules (all folders)
+- **Public repo.** Everything pushed is world-readable, history too. No secrets, tokens, keys, private info (emails, addresses, names of others, private URLs, account ids). Check the diff before every commit and push.
 - Everything tested, tests in same change. Gate: `dagger check` at repo root, must pass before commit/push. CI runs same. Never skip or weaken a test.
 - Scripts: Python + uv. No bash scripts.
 - `.stl .3mf .png .jpg .jpeg .gif .webp` → Git LFS.

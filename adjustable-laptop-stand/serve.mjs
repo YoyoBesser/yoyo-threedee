@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// Static server for the preview page: node serve.mjs [--port 5173] [--no-open]
+// Static server for the preview page: node serve.mjs [--port 5173] [--no-open] [--root DIR]
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const args = process.argv.slice(2);
+const root = args.includes('--root') ? resolve(args[args.indexOf('--root') + 1]) : fileURLToPath(new URL('.', import.meta.url));
 if (!existsSync(join(root, 'node_modules', 'manifold-3d')) || !existsSync(join(root, 'node_modules', 'three'))) {
   console.error('Missing packages. Run `npm install` in this folder first.');
   process.exit(1);
 }
-const args = process.argv.slice(2);
 let port = Number(args[args.indexOf('--port') + 1]) || 5173;
 const open = !args.includes('--no-open');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',

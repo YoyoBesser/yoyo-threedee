@@ -11,7 +11,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 let server, url, browser;
 
 before(async () => {
-  server = spawn(process.execPath, ['serve.mjs', '--port', String(5600 + Math.floor(Math.random() * 300)), '--no-open'], { cwd: root });
+  // STAND_ROOT: test a built site instead of this folder (docs/ci/pages.md#site-test)
+  const served = process.env.STAND_ROOT ? ['--root', process.env.STAND_ROOT] : [];
+  server = spawn(process.execPath, ['serve.mjs', '--port', String(5600 + Math.floor(Math.random() * 300)), '--no-open', ...served], { cwd: root });
   url = await new Promise((resolve, reject) => {
     server.stdout.on('data', (d) => { const m = String(d).match(/http:\/\/localhost:\d+\//); if (m) resolve(m[0]); });
     server.on('exit', (c) => reject(new Error(`server exited ${c}`)));

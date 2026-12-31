@@ -8,6 +8,8 @@ Detail: `docs/ci/dagger.md`.
   - `laptopStand`: `npm test` in Playwright image.
   - `toolsTests`: pytest + coverage in uv image.
   - `gitLfs`: `tools/check_lfs.py` on repo `.git`.
+  - `siteTest`: page tests on the built Pages site.
+- Pages: `site()` builds it, `ci.yml` jobs `site` + `deploy` publish on push to main. Detail: `docs/ci/pages.md`.
 - Edit module → `dagger generate -y`, commit generated files + `dagger.lock`. Stale → check fails.
 - Images: Playwright tag = `playwright` npm version. `UV_IMAGE` for Python.
 - CI logic only here + `tools/`. No bash scripts.

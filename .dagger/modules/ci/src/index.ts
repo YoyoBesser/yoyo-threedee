@@ -6,6 +6,19 @@ import { object, func, check } from "@dagger.io/module"
 const PLAYWRIGHT_IMAGE = "mcr.microsoft.com/playwright:v1.66.1-noble"
 const UV_IMAGE = "ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie"
 
+// Files the laptop stand page loads (index.html importmap): docs/ci/pages.md#site
+const STAND_FILES = [
+  "index.html", "LICENSE.md", "src/**",
+  "node_modules/three/build/three.module.js", "node_modules/three/build/three.core.js",
+  "node_modules/three/examples/jsm/**", "node_modules/three/LICENSE",
+  "node_modules/manifold-3d/manifold.js", "node_modules/manifold-3d/manifold.wasm", "node_modules/manifold-3d/LICENSE",
+]
+const REDIRECT = `<!DOCTYPE html>
+<meta charset="utf-8"><title>Yoyo's 3D printing projects</title>
+<meta http-equiv="refresh" content="0; url=laptop-stand/">
+<a href="laptop-stand/">Laptop stand maker</a>
+`
+
 @object()
 export class Ci {
   source: Directory
@@ -60,6 +73,27 @@ export class Ci {
       .withDirectory(`/src/${path}`, this.source.directory(path))
       .withWorkdir(`/src/${path}`)
       .withExec(["npm", "ci", "--no-audit", "--no-fund"])
+  }
+
+  /** GitHub Pages site: laptop stand at laptop-stand/, root redirects there. docs/ci/pages.md#site */
+  @func()
+  site(): Directory {
+    const stand = this.nodeProject("adjustable-laptop-stand").directory(".")
+    return core
+      .directory()
+      .withDirectory("laptop-stand", stand, { include: STAND_FILES })
+      .withNewFile("index.html", REDIRECT)
+  }
+
+  /** Built site: preview-page tests run against it, not the source folder. */
+  @func()
+  @check()
+  async siteTest(): Promise<void> {
+    await this.nodeProject("adjustable-laptop-stand")
+      .withDirectory("/site", this.site())
+      .withEnvVariable("STAND_ROOT", "/site/laptop-stand")
+      .withExec(["node", "--test", "test/page.test.mjs"])
+      .sync()
   }
 
   /** adjustable-laptop-stand: geometry, CLI and preview-page tests (npm test). */

@@ -25,3 +25,33 @@ jobs:
         with:
           version: "v1.0.1" # keep in step with the Dagger CLI used locally
           check: "**"       # every check in the workspace
+
+  # Pages deploy after checks pass, main only: docs/ci/pages.md#deploy
+  site:
+    needs: dagger-check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: dagger call ci site
+        uses: dagger/dagger-for-github@v8.4.1
+        with:
+          version: "v1.0.1"
+          call: "ci site -o _site"
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
