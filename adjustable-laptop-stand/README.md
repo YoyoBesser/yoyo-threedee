@@ -13,6 +13,10 @@ base at the spacing you choose, so it prints as one piece with no screws.
 
 ## Use it
 
+Online: https://yonatan.besser.dev/yoyo-threedee/laptop-stand/
+
+Or locally:
+
 ```sh
 npm install
 npm start          # opens the preview at http://localhost:5173

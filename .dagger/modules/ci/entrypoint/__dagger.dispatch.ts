@@ -102,6 +102,18 @@ async function invoke(
           return await (__result).id()
         }
 
+        case "site": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.site()
+          return await (__result).id()
+        }
+
+        case "siteTest": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.siteTest()
+          return __result
+        }
+
         case "tools": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.tools()
