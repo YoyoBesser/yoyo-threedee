@@ -10,6 +10,7 @@ has its own README; the root README lists them. Everything is printed on a
 
 | Project | What it is |
 |---|---|
+| `tools/` | Repo checks in Python (uv project), e.g. `check_lfs.py` |
 | `adjustable-laptop-stand/` | Parametric vertical stand for several laptops: three.js browser preview and STL export, geometry built with manifold-3d |
 
 When you add a project, give it its own folder and README, and add a row to
@@ -27,6 +28,14 @@ the table in the root `README.md` and here.
 - Real-world sizes (laptops, screws, devices) come from the maker's published
   specs. Note the source in a comment next to the number.
 - Check every generated model fits the 256 mm bed, and say so if it doesn't.
+- 3D models and images (`.stl`, `.3mf`, `.png`, `.jpg`, `.jpeg`, `.gif`,
+  `.webp`) are stored in Git LFS (see `.gitattributes`). A new binary type
+  gets a `.gitattributes` line and goes in `LFS_SUFFIXES` in
+  `tools/check_lfs.py`. The `gitLfs` check fails if one is committed outside
+  LFS; fix with `git add --renormalize .`.
+- Scripts are Python, run with uv, not bash: a uv script (PEP 723 header, run
+  with `uv run`) or code in the `tools/` uv project. No bash scripts, in CI or
+  elsewhere; CI logic lives in the Dagger module and these Python tools.
 - Not committed (see `.gitignore`): `node_modules`, `*.gcode`, `*.3mf.bak`,
   `.DS_Store`.
 
@@ -51,10 +60,14 @@ How it's wired:
   `dagger check -l` lists them.
 - GitHub Actions (`.github/workflows/ci.yml`) runs the same `dagger check` on
   every push to main and every pull request.
+- Python code (`tools/`) is tested with pytest and needs **100% line and
+  branch coverage**; `uv run pytest` in `tools/` fails below that, and so does
+  the `toolsTests` Dagger check. Don't exclude code from coverage to reach it.
 - After changing the Dagger module, run `dagger generate -y` and commit the
   generated files and `dagger.lock`; `dagger check` fails if they are stale.
-- The container image in the Dagger module is Playwright's, and its tag must
-  match the `playwright` version in `package.json`; bump them together.
+- The Node projects' container image in the Dagger module is Playwright's,
+  and its tag must match the `playwright` version in `package.json`; bump
+  them together. The Python tools use the uv image (`UV_IMAGE`).
 
 Rules:
 

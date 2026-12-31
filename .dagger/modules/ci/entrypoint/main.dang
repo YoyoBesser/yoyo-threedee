@@ -33,22 +33,39 @@ type Entrypoint implements ModuleEntrypoint {
   pub types: [TypeDef!]! {
     [
       typeDef
-        .withObject("Ci", sourceMap: sourceMap("src/index.ts", 11, 14))
+        .withObject("Ci", sourceMap: sourceMap("src/index.ts", 13, 14))
+        .withFunction(
+          function("gitLfs", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
+            .withDescription("Every committed 3D model and image is stored in Git LFS.")
+            .withSourceMap(sourceMap("src/index.ts", 48, 9))
+            .withCheck,
+        )
         .withFunction(
           function("laptopStand", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("adjustable-laptop-stand: geometry, CLI and preview-page tests (npm test).")
-            .withSourceMap(sourceMap("src/index.ts", 35, 9))
+            .withSourceMap(sourceMap("src/index.ts", 71, 9))
             .withCheck,
         )
         .withFunction(
           function("nodeProject", typeDef.withObject("Container"))
             .withDescription("A Node project's folder with its locked packages installed.")
-            .withSourceMap(sourceMap("src/index.ts", 22, 3))
-            .withArg("path", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 22, 15)),
+            .withSourceMap(sourceMap("src/index.ts", 58, 3))
+            .withArg("path", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 58, 15)),
+        )
+        .withFunction(
+          function("tools", typeDef.withObject("Container"))
+            .withDescription("tools/ with its locked Python packages installed.")
+            .withSourceMap(sourceMap("src/index.ts", 27, 3)),
+        )
+        .withFunction(
+          function("toolsTests", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
+            .withDescription("tools/: pytest, with 100% line and branch coverage required.")
+            .withSourceMap(sourceMap("src/index.ts", 41, 9))
+            .withCheck,
         )
         .withConstructor(
           function("", typeDef.withObject("Ci"))
-            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 14, 15)),
+            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 18, 15)),
         ),
     ]
   }
