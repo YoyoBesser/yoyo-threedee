@@ -94,6 +94,7 @@ test('page is named Adjustable Laptop Stand Maker', async () => {
   assert.equal(await page.title(), 'Adjustable Laptop Stand Maker');
   assert.equal(await page.locator('h1').textContent(), 'Adjustable Laptop Stand Maker');
   assert.match(await page.locator('.origin').textContent(), /windy \(Chen Ma\)/);
+  await page.close();
 });
 
 test('search box filters the laptop picker, and picking rebuilds the stand', async () => {
@@ -107,6 +108,7 @@ test('search box filters the laptop picker, and picking rebuilds the stand', asy
   await page.waitForFunction(() => !document.getElementById('download').disabled);
   assert.match(await page.locator('#slots li select').first().inputValue(), /^mba13m5$/);
   assert.deepEqual(errors, []);
+  await page.close();
 });
 
 test('faint smiley in the corner shows the printing contact on hover', async () => {
@@ -118,6 +120,7 @@ test('faint smiley in the corner shows the printing contact on hover', async () 
   assert.equal(await page.locator('#egg .egg-tip').isVisible(), true);
   assert.equal(await page.locator('#egg .egg-tip').textContent(), 'for printing services contact https://x.com/sbesser');
   assert.equal(await page.locator('#egg a').getAttribute('href'), 'https://x.com/sbesser');
+  await page.close();
 });
 
 test('the page keeps the credit to the original model', () => {
