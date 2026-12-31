@@ -1,18 +1,15 @@
-// CI for this repo: every project's full test suite, run in a container.
-// `dagger check` runs it locally and in GitHub Actions, the same way.
+// Repo CI checks for `dagger check`: docs/ci/dagger.md#flow
 import { dag as core, Workspace, Directory, Container } from "@dagger.io/core"
 import { object, func, check } from "@dagger.io/module"
 
-// Node, plus Chromium for the preview-page tests. The tag must match the
-// `playwright` version in each project's package.json.
+// Tag = `playwright` npm version: docs/ci/dagger.md#images
 const PLAYWRIGHT_IMAGE = "mcr.microsoft.com/playwright:v1.66.1-noble"
-// uv with Python and git, for the Python tools in tools/.
 const UV_IMAGE = "ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie"
 
 @object()
 export class Ci {
   source: Directory
-  /** The repo's git index and objects (no working files), for checks on what is committed. */
+  /** Repo .git, for checks on what is committed: docs/ci/dagger.md#git-index */
   git: Directory
 
   constructor(ws: Workspace) {

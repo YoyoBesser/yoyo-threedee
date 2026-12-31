@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// Make a stand STL from the command line.
-//   node cli.mjs --laptops x1c13,mbp14,mbp14 --clearance 4 --gap 12 --out stl/
-// A custom laptop is "custom:THICKNESS", e.g. --laptops mbp14,custom:21.5
+// Stand STL from the command line. Usage: node cli.mjs --help
 import { writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import Module from 'manifold-3d';

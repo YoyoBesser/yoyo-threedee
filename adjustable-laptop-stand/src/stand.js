@@ -1,14 +1,4 @@
-// Parametric vertical laptop stand.
-// Remix of "Adjustable laptop stand" by windy (Chen Ma), Printables model
-// 986699, CC BY-NC-SA 4.0. The base footprint, peg height and peg taper follow
-// the original; the pegs are fixed in place for the laptops you pick instead
-// of sliding on M5 screws. Every laptop sits between its own pair of
-// identical pegs (one mirrored), with dead space between neighbouring pairs.
-// Each row of pegs stands in a shallow track recessed into the base, like the
-// original's slot track.
-//
-// Axes: X = along the laptops' long side, Y = laptops stacked side by side,
-// Z = up. Base centred on X/Y, sitting on Z = 0. Units: mm.
+// Stand geometry (remix of windy's Printables 986699, CC BY-NC-SA 4.0): docs/laptop-stand/geometry.md
 import { resolveLaptop, DEFAULT_LAPTOPS } from './laptops.js';
 
 export const DEFAULTS = {
@@ -76,19 +66,17 @@ export function layout(params) {
 // Build the stand as one solid. `wasm` is the initialised manifold-3d module.
 export function buildStand(wasm, params) {
   const { Manifold, CrossSection } = wasm;
-  // Every intermediate wasm object is freed at the end, so rebuilding on each
-  // slider move doesn't leak memory in the page.
+  // Free every intermediate: docs/laptop-stand/geometry.md#wasm-memory
   const tmp = [];
   const t = (o) => { tmp.push(o); return o; };
   const L = layout(params);
   const p = L.params;
   const T = p.baseThickness;
   const H = p.pegHeight;
-  // pegs reach down to the track floor, plus 1 mm into it so the union is solid
+  // Pegs reach track floor + 1 mm: docs/laptop-stand/geometry.md#tracks
   const sink = Math.min(p.trackDepth, T - 2) + 1;
 
-  // Base: rounded plate with a stepped top edge, like the original, and a
-  // small bottom chamfer against elephant's foot.
+  // Base: docs/laptop-stand/geometry.md#base
   const rr = (w, l, r) =>
     t(t(CrossSection.square([w - 2 * r, l - 2 * r], true)).offset(r, 'Round', 2, 64));
   const r = Math.min(p.cornerRadius, p.baseWidth / 2 - 2, L.length / 2 - 2);
@@ -105,8 +93,7 @@ export function buildStand(wasm, params) {
       .translate([x, (tk.y0 + tk.y1) / 2, T - tDepth]))) : [];
   const trackedBase = tracks.length ? t(base.subtract(t(Manifold.union(tracks)))) : base;
 
-  // Side taper of every peg (seen from the front): 30 mm at the base to
-  // 16 mm at the top, top corners rounded. Extruded through all of Y.
+  // Front-view taper: docs/laptop-stand/geometry.md#peg-profile
   const tr = 3;
   const taper2d = t(t(t(new CrossSection([[
     [-p.pegWidthBottom / 2, -sink - 5], [p.pegWidthBottom / 2, -sink - 5],
@@ -116,8 +103,7 @@ export function buildStand(wasm, params) {
   // extrude along Z, then rotate so the sketch's Y becomes world Z
   const taper = t(t(Manifold.extrude(taper2d, L.length + 20, 0, 0, 1, true)).rotate([90, 0, 0]));
 
-  // A peg's side profile in (u, z): u = distance from its laptop-facing side.
-  // Extruded along world X: (u, z, w) -> (w, u, z).
+  // Side profile (u, z) -> world: docs/laptop-stand/geometry.md#peg-profile
   const profileToPeg = (poly) =>
     t(t(Manifold.extrude(t(new CrossSection([poly])), p.pegWidthBottom + 2, 0, 0, 1, true))
       .warp((v) => { const [u, z, w] = v; v[0] = w; v[1] = u; v[2] = z; }));

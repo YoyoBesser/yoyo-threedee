@@ -1,5 +1,7 @@
 # CI: Dagger + GitHub Actions
 
+Detail: `docs/ci/dagger.md`.
+
 - Gate: `dagger check` at repo root. Dagger CLI v1.0.1, Docker running. `dagger check -l` lists checks.
 - `.github/workflows/ci.yml`: same `dagger check` on push to main + every PR (`dagger/dagger-for-github`, `version` pinned = local CLI).
 - Checks: `modules/ci/src/index.ts`, one `@func() @check()` per project. Fail = throw or failing `withExec`.

@@ -1,13 +1,9 @@
-// Plain-words help for each size slider: a small side or front view of the
-// stand with the part the slider changes drawn in orange, and one or two
-// sentences. Shown in one shared tooltip next to the panel.
+// Size slider help tooltips: docs/laptop-stand/preview.md#tooltips
 
 const STAND = '#e6e1d6', EDGE = '#9d968a', LAPTOP = '#3a3a3e', ACCENT = '#e8692c';
 const FLOOR = 96; // y of the base's top surface in every drawing
 
-// A peg seen from the side (looking along the laptops' long edge): a flat
-// plate with a sloped buttress behind it. `face` is the x of the side that
-// touches the laptop; dir -1 puts the buttress on the left, +1 on the right.
+// Side-view peg; face/dir: docs/laptop-stand/preview.md#tooltips
 function peg(face, dir, fill = STAND) {
   const pts = [[0, 0], [20, 0], [4, 49], [4, 70], [0, 70]]
     .map(([u, z]) => `${face + dir * u},${FLOOR - z}`).join(' ');
@@ -68,8 +64,7 @@ export const TIPS = {
   },
 };
 
-// Wire the "?" buttons (class "info", data-tip = a TIPS key) to one shared
-// tooltip. Hover or focus shows it; a tap toggles it on touch screens.
+// Wire "?" buttons to the shared tooltip: docs/laptop-stand/preview.md#tooltips
 export function initTips() {
   const tip = document.createElement('div');
   tip.id = 'tip';

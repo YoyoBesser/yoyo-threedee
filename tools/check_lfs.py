@@ -3,11 +3,7 @@
 # requires-python = ">=3.13"
 # dependencies = []
 # ///
-"""Fail if any committed (or staged) 3D model or image is not stored in Git LFS.
-
-Reads the git index, so it needs git but not git-lfs:
-    uv run tools/check_lfs.py [REPO]
-"""
+"""Fail if a committed model or image is not in Git LFS: docs/tools/check-lfs.md"""
 
 from __future__ import annotations
 

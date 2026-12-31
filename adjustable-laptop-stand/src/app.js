@@ -1,6 +1,4 @@
-// Browser preview: pick laptops and spacing, see the stand with placeholder
-// laptops in it, and download the STL. Geometry comes from stand.js, the
-// same code the command line uses, so the download matches the preview.
+// Browser preview + STL download: docs/laptop-stand/preview.md
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -221,8 +219,7 @@ for (const id of ['clearance', 'gap', 'pegHeight', 'baseWidth']) {
   el.oninput = () => { state[id] = Number(el.value); show(); schedule(); };
 }
 $('showLaptops').onchange = (e) => { state.showLaptops = e.target.checked; laptopGroup.visible = state.showLaptops; };
-// Inside a claude.ai page, downloads go through its downloads capability;
-// served locally, a plain link download.
+// claude.ai downloads capability, else link: docs/laptop-stand/preview.md#downloads
 let claudeDownloads = null;
 const getDownloads = () => (claudeDownloads ??= window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
 $('download').onclick = async () => {

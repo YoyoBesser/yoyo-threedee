@@ -1,5 +1,4 @@
-# Runs every test in the repo through Dagger: the same `dagger check` you run
-# locally. A failing check fails this workflow and blocks the merge.
+# Same `dagger check` as local gate: docs/ci/dagger.md#flow
 name: CI
 
 on:

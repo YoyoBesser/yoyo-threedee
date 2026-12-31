@@ -1,5 +1,4 @@
-// Geometry tests: the solid is valid, fits the P2S bed, and its sizes match
-// the settings (slots, gaps between peg pairs, heights, tracks).
+// Geometry: valid solid, bed fit, sizes match settings.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import Module from 'manifold-3d';

@@ -1,5 +1,4 @@
-// The preview page loads, builds the stand without errors, reacts to the
-// sliders, and every size slider has a help tooltip with a picture.
+// Preview page: loads, builds, sliders, tooltips.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
